@@ -1,0 +1,357 @@
+/* ==========================================================================
+   CyberFest 2027 CTF — Mind-Blowing Animations, Tactical Reticle & HUD Overdrive
+   ========================================================================== */
+
+@keyframes cfPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.84);
+  }
+}
+
+@keyframes cfSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(26px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes cfRise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes cfGlitchShake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-7px) skewX(-2deg); }
+  30% { transform: translateX(7px) skewX(2deg); }
+  45% { transform: translateX(-5px); }
+  60% { transform: translateX(5px); }
+  75% { transform: translateX(-2px); }
+}
+
+@keyframes cfScanSweep {
+  0% { transform: translateY(-100%); opacity: 0; }
+  20% { opacity: 0.55; }
+  80% { opacity: 0.55; }
+  100% { transform: translateY(400%); opacity: 0; }
+}
+
+@keyframes cfBorderBreathe {
+  0%, 100% { border-color: rgba(134, 190, 206, 0.22); }
+  50% { border-color: rgba(134, 190, 206, 0.62); }
+}
+
+@keyframes cfShockwave {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes cfFirstBloodBanner {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(-18px);
+    filter: blur(10px);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+  85% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03) translateY(-10px);
+    filter: blur(6px);
+  }
+}
+
+.shake-error {
+  animation: cfGlitchShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.reveal-up {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.72s var(--ease-out), transform 0.72s var(--ease-out);
+}
+
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Background 3D Orbital Attack-Surface Canvas
+   ========================================================================== */
+#cf-lattice-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+/* ==========================================================================
+   Original CyberFest Bird Emblem Custom Cursor (1:1 Native Speed, Zero Lag)
+   ========================================================================== */
+body.has-reticle,
+body.has-reticle a,
+body.has-reticle button,
+body.has-reticle [role='button'] {
+  cursor: none !important;
+}
+
+body.has-reticle input,
+body.has-reticle textarea,
+body.has-reticle select {
+  cursor: text !important;
+}
+
+.cf-bird-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: auto;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  will-change: transform;
+  transform-origin: center center;
+  filter: drop-shadow(0 0 6px rgba(134, 190, 206, 0.55));
+  transition: opacity 120ms ease, filter 140ms ease;
+}
+
+.cf-bird-cursor img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 140ms var(--ease-out);
+}
+
+.cf-bird-cursor.is-hover {
+  filter: drop-shadow(0 0 12px rgba(180, 226, 239, 0.95));
+}
+
+.cf-bird-cursor.is-hover img {
+  transform: scale(1.18);
+}
+
+.cf-bird-cursor.is-down img {
+  transform: scale(0.92);
+}
+
+.cf-click-ring {
+  position: fixed;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ice);
+  pointer-events: none;
+  z-index: 9997;
+  animation: cfShockwave 0.45s var(--ease-out) forwards;
+}
+
+/* ==========================================================================
+   First Blood Full-Viewport Overdrive Overlay
+   ========================================================================== */
+.cf-fb-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at center, rgba(232, 197, 107, 0.16), transparent 62%);
+}
+
+.cf-fb-card {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 46px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--gold-border);
+  background: rgba(10, 11, 14, 0.94);
+  backdrop-filter: blur(20px);
+  text-align: center;
+  box-shadow: 0 0 70px rgba(232, 197, 107, 0.24);
+  animation: cfFirstBloodBanner 3.4s var(--ease-out) forwards;
+}
+
+.cf-fb-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  height: 30%;
+  background: linear-gradient(to bottom, transparent, rgba(232, 197, 107, 0.22), transparent);
+  animation: cfScanSweep 1.6s linear infinite;
+}
+
+.cf-fb-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.28em;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.cf-fb-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.cf-fb-sub {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--ice-bright);
+}
+
+/* ==========================================================================
+   Built-In Live CyberFest Command Terminal Modal (`~` or `Ctrl+K`)
+   ========================================================================== */
+.cf-term-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(3, 4, 6, 0.72);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.cf-term-backdrop.open {
+  display: flex;
+}
+
+.cf-term-window {
+  width: 100%;
+  max-width: 780px;
+  height: min(560px, 82vh);
+  background: rgba(10, 11, 14, 0.97);
+  border: 1px solid var(--ice-border);
+  border-radius: var(--r-md);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75), 0 0 40px rgba(134, 190, 206, 0.14);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: cfRise 0.26s var(--ease-out) both;
+}
+
+.cf-term-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--hairline);
+  background: rgba(16, 17, 19, 0.9);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.cf-term-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cf-term-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--hairline-strong);
+}
+
+.cf-term-dots span:first-child { background: var(--crimson); }
+.cf-term-dots span:nth-child(2) { background: var(--gold); }
+.cf-term-dots span:nth-child(3) { background: var(--ice); }
+
+.cf-term-output {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.cf-term-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin-bottom: 4px;
+}
+
+.cf-term-line.cmd { color: var(--text-primary); }
+.cf-term-line.ice { color: var(--ice-bright); }
+.cf-term-line.mint { color: var(--mint); }
+.cf-term-line.gold { color: var(--gold); }
+.cf-term-line.crimson { color: var(--crimson); }
+.cf-term-line.muted { color: var(--text-muted); }
+
+.cf-term-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--hairline);
+  background: rgba(6, 7, 9, 0.92);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+
+.cf-term-prompt {
+  color: var(--ice);
+  white-space: nowrap;
+}
+
+.cf-term-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

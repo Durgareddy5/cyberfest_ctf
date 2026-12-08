@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Live Arena · CyberFest 2027 CTF</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/css/arena.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <div id="demo-banner" class="cf-demo-banner" style="display:none">
+      <span>⚡ INTERACTIVE PREVIEW MODE — Try clicking a challenge, switching to Neural Graph view, unlocking hints, or submitting <code>DDC{demo_ring0_first_blood}</code> on Ring0 Feather Allocator for First Blood!</span>
+      <a href="/admin.html?demo=1" class="cf-btn cf-btn-sm cf-ghost">Preview Admin</a>
+      <a href="/scoreboard.html?demo=1" class="cf-btn cf-btn-sm cf-ghost">Preview Scoreboard</a>
+      <button type="button" id="exit-demo-btn" class="cf-btn cf-btn-sm cf-danger">Exit Preview</button>
+    </div>
+
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/index.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">LIVE ARENA</span>
+        </a>
+
+        <nav class="cf-nav-links">
+          <a href="/arena.html" class="cf-nav-link active">Arena</a>
+          <a href="/scoreboard.html" class="cf-nav-link">Scoreboard</a>
+          <a href="/admin.html" id="nav-admin-link" class="cf-nav-link" style="display:none">Admin War Room</a>
+        </nav>
+
+        <div class="cf-nav-actions">
+          <button type="button" class="cf-icon-btn" id="btn-announcements">
+            <span>◈</span> FEED <span id="ann-count-badge" class="ice">0</span>
+          </button>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal title="Conclave CLI (Ctrl+K or `)">&gt;_</button>
+          <button type="button" class="cf-btn cf-btn-sm cf-ghost" id="btn-signout">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Live Team Telemetry HUD -->
+    <section class="arena-hud">
+      <div class="cf-container arena-hud-grid">
+        <div class="team-ident">
+          <div class="team-badge-rank" id="hud-rank">#—</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <strong class="font-display" style="font-size:1.25rem" id="hud-team-name">Loading team...</strong>
+              <span id="hud-event-pill" class="cf-pill cf-pill-ice"><span class="live-dot"></span>SYNCING</span>
+            </div>
+            <div class="font-mono muted" style="font-size:0.74rem;margin-top:2px" id="hud-operator-meta">Operator authenticating...</div>
+          </div>
+        </div>
+
+        <div class="hud-metrics">
+          <div class="hud-metric">
+            <div class="hud-metric-val ice" id="hud-score">0</div>
+            <div class="hud-metric-lbl">TEAM SCORE</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-metric-val" id="hud-solves">0 / 0</div>
+            <div class="hud-metric-lbl">FLAGS CAPTURED</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-metric-val" style="color:var(--amber)" id="hud-hint-spend">0</div>
+            <div class="hud-metric-lbl">HINT PENALTY</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-metric-val font-mono" id="hud-clock">--:--:--</div>
+            <div class="hud-metric-lbl" id="hud-clock-lbl">CLOCK (IST)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Arena Content -->
+    <main class="cf-container" style="flex:1">
+      <div class="arena-toolbar" id="arena-toolbar">
+        <div class="filter-pills" id="domain-filters"></div>
+
+        <div class="toolbar-right">
+          <select id="diff-filter" class="cf-select" style="width:auto;padding:7px 12px;font-size:0.78rem;font-family:var(--font-mono)">
+            <option value="all">ALL TIERS</option>
+            <option value="hard">HARD (≥30M)</option>
+            <option value="very_hard">VERY HARD (≥1H)</option>
+            <option value="intense">INTENSE (≥1H30M)</option>
+          </select>
+
+          <select id="status-filter" class="cf-select" style="width:auto;padding:7px 12px;font-size:0.78rem;font-family:var(--font-mono)">
+            <option value="all">ALL STATUS</option>
+            <option value="unsolved">UNSOLVED</option>
+            <option value="solved">SOLVED</option>
+          </select>
+
+          <input type="search" id="search-filter" class="cf-input mono" placeholder="Search..." style="width:170px;padding:7px 12px;font-size:0.78rem" />
+
+          <div class="view-toggle" role="tablist" aria-label="Arena view mode">
+            <button type="button" id="view-grid-btn" class="active">GRID</button>
+            <button type="button" id="view-graph-btn">NODE GRAPH</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Locked / Pre-event / Paused View -->
+      <section id="arena-locked" class="cf-panel cf-panel-corners arena-locked" style="display:none">
+        <span class="cf-pill cf-pill-ice" id="locked-pill"><span class="live-dot"></span>STANDBY</span>
+        <h2 class="font-display" style="font-size:2rem;margin:16px 0 10px" id="locked-title">ARENA LOCKED</h2>
+        <p style="color:var(--text-secondary);max-width:48ch;margin:0 auto 22px" id="locked-reason">
+          Standing by for CTF Administration to start the clock. This page auto-unlocks the moment the event goes live.
+        </p>
+        <div class="font-display ice" style="font-size:2.6rem;font-weight:700" id="locked-countdown">00:00:00</div>
+      </section>
+
+      <!-- Tactical Grid View -->
+      <section id="chal-grid" class="chal-grid"></section>
+
+      <!-- Interactive Neural Node Graph View -->
+      <section id="graph-view" class="graph-wrap" style="display:none">
+        <canvas id="arena-graph-canvas"></canvas>
+        <div id="graph-tooltip" class="graph-tooltip"></div>
+        <div class="graph-legend">
+          <span><strong style="color:var(--mint)">●</strong> Solved</span>
+          <span><strong style="color:var(--gold)">●</strong> First Blood</span>
+          <span><strong style="color:var(--ice)">●</strong> Hard</span>
+          <span><strong style="color:var(--amber)">●</strong> Very Hard</span>
+          <span><strong style="color:var(--crimson)">●</strong> Intense</span>
+          <span class="muted">· Click any node to open briefing</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Challenge Briefing Slide-Over Drawer -->
+    <div id="chal-drawer" class="drawer-backdrop" aria-hidden="true">
+      <div class="drawer-panel" role="dialog" aria-modal="true">
+        <div class="drawer-head">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px" id="drawer-badges"></div>
+            <h2 class="font-display" style="font-size:1.55rem" id="drawer-title">Challenge</h2>
+            <div class="font-mono muted" style="font-size:0.74rem;margin-top:4px" id="drawer-meta"></div>
+          </div>
+          <button type="button" id="drawer-close" class="cf-icon-btn">[ESC]</button>
+        </div>
+
+        <div class="drawer-body">
+          <div id="drawer-fb-banner" style="display:none;padding:11px 14px;border-radius:var(--r-sm);border:1px solid var(--gold-border);background:var(--gold-dim);font-family:var(--font-mono);font-size:0.78rem;color:var(--gold)"></div>
+
+          <div>
+            <div class="cf-label">MISSION BRIEFING</div>
+            <div id="drawer-desc" class="chal-desc-md"></div>
+          </div>
+
+          <div id="drawer-conn-wrap" style="display:none">
+            <div class="cf-label">TARGET CONNECTION</div>
+            <div class="conn-box">
+              <span id="drawer-conn-text" style="word-break:break-all"></span>
+              <button type="button" id="drawer-conn-copy" class="cf-btn cf-btn-sm cf-ghost">Copy</button>
+            </div>
+          </div>
+
+          <div id="drawer-files-wrap" style="display:none">
+            <div class="cf-label">ARTIFACTS &amp; ATTACHMENTS</div>
+            <div id="drawer-files" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+
+          <div id="drawer-hints-wrap" style="display:none">
+            <div class="cf-label">INTELLIGENCE HINTS (IMMEDIATE SCORE PENALTY)</div>
+            <div id="drawer-hints" style="display:flex;flex-direction:column;gap:10px"></div>
+          </div>
+        </div>
+
+        <div class="drawer-foot">
+          <form id="drawer-flag-form" class="flag-form">
+            <input type="text" id="drawer-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="drawer-flag-submit" class="cf-btn cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="drawer-flag-feedback" class="font-mono" style="margin-top:10px;font-size:0.78rem;min-height:18px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Announcements Feed Slide-Over Drawer -->
+    <div id="ann-drawer" class="drawer-backdrop" aria-hidden="true">
+      <div class="drawer-panel" role="dialog" aria-modal="true" style="width:min(460px,100vw)">
+        <div class="drawer-head">
+          <div>
+            <div class="eyebrow">LIVE COMMS</div>
+            <h2 class="font-display" style="font-size:1.35rem;margin-top:6px">Broadcasts &amp; First Bloods</h2>
+          </div>
+          <button type="button" id="ann-close" class="cf-icon-btn">[ESC]</button>
+        </div>
+        <div class="drawer-body" id="ann-list"></div>
+      </div>
+    </div>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/js/pages/arena.js"></script>
+</body>
+</html>

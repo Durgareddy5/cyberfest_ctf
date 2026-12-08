@@ -1,0 +1,190 @@
+/* ==========================================================================
+   CyberFest 2027 CTF — Live Telemetry Scoreboard & Auditorium Projector Mode
+   ========================================================================== */
+
+.sb-header {
+  padding: 32px 0 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.sb-podium {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.podium-card {
+  padding: 22px 24px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.podium-card.rank-1 {
+  border-color: var(--gold-border);
+  background: linear-gradient(145deg, rgba(232, 197, 107, 0.12), rgba(16, 17, 19, 0.92));
+}
+
+.podium-card.rank-2 {
+  border-color: var(--ice-border);
+  background: linear-gradient(145deg, rgba(134, 190, 206, 0.1), rgba(16, 17, 19, 0.92));
+}
+
+.podium-card.rank-3 {
+  border-color: rgba(205, 133, 82, 0.42);
+  background: linear-gradient(145deg, rgba(205, 133, 82, 0.08), rgba(16, 17, 19, 0.92));
+}
+
+.podium-score {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Chart Panel */
+.chart-panel {
+  padding: 22px 24px;
+  margin-bottom: 24px;
+}
+
+.chart-canvas-wrap {
+  position: relative;
+  height: 300px;
+  width: 100%;
+  margin-top: 14px;
+}
+
+#sb-chart-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* Main Split: Rankings Table + First Blood Wall */
+.sb-main {
+  display: grid;
+  grid-template-columns: 1.55fr 0.75fr;
+  gap: 20px;
+  align-items: start;
+  padding-bottom: 64px;
+}
+
+.sb-table-wrap {
+  overflow-x: auto;
+}
+
+.sb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.sb-table th {
+  text-align: left;
+  padding: 13px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--hairline);
+  background: rgba(6, 7, 9, 0.65);
+}
+
+.sb-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--hairline-soft);
+  vertical-align: middle;
+}
+
+.sb-table tbody tr {
+  transition: background var(--t-fast), transform 0.55s var(--ease-out);
+}
+
+.sb-table tbody tr:hover {
+  background: rgba(134, 190, 206, 0.06);
+}
+
+.rank-num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.08rem;
+}
+
+.rank-num.r1 { color: var(--gold); }
+.rank-num.r2 { color: var(--ice-bright); }
+.rank-num.r3 { color: #d89c6a; }
+
+.fb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fb-item {
+  padding: 13px 15px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--gold);
+  background: rgba(6, 7, 9, 0.72);
+}
+
+/* Auditorium Projector Mode (?projector=1) */
+body.projector-mode .cf-nav,
+body.projector-mode .cf-footer,
+body.projector-mode .sb-search-bar {
+  display: none !important;
+}
+
+body.projector-mode .cf-container {
+  max-width: 1680px;
+}
+
+body.projector-mode .podium-score {
+  font-size: 2.7rem;
+}
+
+body.projector-mode .sb-table {
+  font-size: 1.06rem;
+}
+
+body.projector-mode .chart-canvas-wrap {
+  height: 360px;
+}
+
+@media (max-width: 980px) {
+  .sb-podium,
+  .sb-main {
+    grid-template-columns: 1fr;
+  }
+}

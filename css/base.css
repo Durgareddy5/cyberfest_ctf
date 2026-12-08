@@ -1,0 +1,626 @@
+/* ==========================================================================
+   CyberFest 2027 CTF — Base Layout, Typography, Glass Panels & Controls
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Subtle tactical architectural film grain + vignette */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image:
+    radial-gradient(circle at 50% -10%, rgba(134, 190, 206, 0.085), transparent 54%),
+    radial-gradient(circle at 90% 85%, rgba(134, 190, 206, 0.045), transparent 46%),
+    linear-gradient(to bottom, rgba(6, 7, 9, 0.1), rgba(6, 7, 9, 0.85));
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.035;
+  background-image:
+    linear-gradient(rgba(240, 240, 235, 0.5) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240, 240, 235, 0.5) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Main Foreground Layer */
+.cf-page {
+  position: relative;
+  z-index: 5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.cf-container {
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 clamp(18px, 3vw, 40px);
+}
+
+/* Typography Helpers */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: var(--ice);
+  opacity: 0.7;
+}
+
+.ice {
+  color: var(--ice);
+}
+
+.gold {
+  color: var(--gold);
+}
+
+.mint {
+  color: var(--mint);
+}
+
+.crimson {
+  color: var(--crimson);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ==========================================================================
+   Top Navigation Bar (Faithful to cyberfest.in)
+   ========================================================================== */
+.cf-nav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: var(--nav-h);
+  background: rgba(6, 7, 9, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.cf-nav-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.cf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.cf-emblem {
+  height: 26px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 0 6px rgba(134, 190, 206, 0.25));
+  transition: transform var(--t-mid) var(--ease-out), filter var(--t-fast);
+}
+
+.cf-brand:hover .cf-emblem {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 12px rgba(134, 190, 206, 0.78));
+}
+
+.cf-brand-sub {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-left: 1px solid var(--hairline);
+  padding-left: 10px;
+}
+
+.cf-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.cf-nav-link {
+  position: relative;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 8px 2px;
+  transition: color var(--t-fast);
+}
+
+.cf-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ice);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--t-mid) var(--ease-out);
+}
+
+.cf-nav-link:hover,
+.cf-nav-link.active {
+  color: var(--text-primary);
+}
+
+.cf-nav-link:hover::after,
+.cf-nav-link.active::after {
+  transform: scaleX(1);
+}
+
+.cf-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cf-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hairline);
+  background: rgba(16, 17, 19, 0.72);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast), transform var(--t-fast);
+}
+
+.cf-icon-btn:hover {
+  border-color: var(--ice-border);
+  color: var(--text-primary);
+  background: rgba(134, 190, 206, 0.08);
+}
+
+.cf-icon-btn.is-on {
+  border-color: var(--ice-border);
+  color: var(--ice);
+  background: var(--ice-dim);
+}
+
+/* ==========================================================================
+   Buttons (Exact cyberfest.in .cf-solid & .cf-ghost pills + tactical variants)
+   ========================================================================== */
+.cf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    background var(--t-fast),
+    border-color var(--t-fast),
+    color var(--t-fast),
+    box-shadow var(--t-mid) var(--ease-out);
+  white-space: nowrap;
+}
+
+.cf-btn:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.cf-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.cf-btn-sm {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 0.82rem;
+}
+
+.cf-btn-lg {
+  height: 50px;
+  padding: 0 28px;
+  font-size: 0.96rem;
+}
+
+.cf-solid {
+  background: var(--text-primary);
+  color: var(--bg-void);
+}
+
+.cf-solid:hover:not(:disabled) {
+  background: #ffffff;
+  box-shadow: 0 0 28px rgba(240, 240, 235, 0.22);
+  transform: translateY(-1px);
+}
+
+.cf-ice-btn {
+  background: var(--ice);
+  color: var(--bg-void);
+}
+
+.cf-ice-btn:hover:not(:disabled) {
+  background: var(--ice-bright);
+  box-shadow: 0 0 32px rgba(134, 190, 206, 0.38);
+  transform: translateY(-1px);
+}
+
+.cf-ghost {
+  background: transparent;
+  border-color: var(--hairline-mid);
+  color: var(--text-primary);
+}
+
+.cf-ghost:hover:not(:disabled) {
+  background: rgba(240, 240, 235, 0.07);
+  border-color: var(--hairline-strong);
+}
+
+.cf-danger {
+  background: var(--crimson-dim);
+  border-color: var(--crimson-border);
+  color: var(--crimson);
+}
+
+.cf-danger:hover:not(:disabled) {
+  background: rgba(255, 84, 112, 0.24);
+}
+
+/* ==========================================================================
+   Surfaces, Cards, Badges & Inputs
+   ========================================================================== */
+.cf-panel {
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  position: relative;
+}
+
+.cf-panel-corners::before,
+.cf-panel-corners::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  border-color: var(--ice-border);
+  border-style: solid;
+}
+
+.cf-panel-corners::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1.5px 0 0 1.5px;
+  border-top-left-radius: var(--r-md);
+}
+
+.cf-panel-corners::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 1.5px 1.5px 0;
+  border-bottom-right-radius: var(--r-md);
+}
+
+.cf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--hairline);
+  background: rgba(16, 17, 19, 0.85);
+  color: var(--text-secondary);
+}
+
+.cf-pill-ice {
+  border-color: var(--ice-border);
+  background: var(--ice-dim);
+  color: var(--ice-bright);
+}
+
+.cf-pill-mint {
+  border-color: var(--mint-border);
+  background: var(--mint-dim);
+  color: var(--mint);
+}
+
+.cf-pill-gold {
+  border-color: var(--gold-border);
+  background: var(--gold-dim);
+  color: var(--gold);
+}
+
+.cf-pill-amber {
+  border-color: var(--amber-border);
+  background: var(--amber-dim);
+  color: var(--amber);
+}
+
+.cf-pill-crimson {
+  border-color: var(--crimson-border);
+  background: var(--crimson-dim);
+  color: var(--crimson);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ice);
+  box-shadow: 0 0 10px var(--ice);
+  animation: cfPulse 2s ease-in-out infinite;
+}
+
+.live-dot.mint {
+  background: var(--mint);
+  box-shadow: 0 0 10px var(--mint);
+}
+
+.live-dot.amber {
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber);
+}
+
+.live-dot.crimson {
+  background: var(--crimson);
+  box-shadow: 0 0 10px var(--crimson);
+}
+
+/* Inputs */
+.cf-input,
+.cf-select,
+.cf-textarea {
+  width: 100%;
+  background: rgba(6, 7, 9, 0.88);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.cf-input.mono,
+.cf-textarea.mono {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.cf-input:focus,
+.cf-select:focus,
+.cf-textarea:focus {
+  border-color: var(--ice);
+  box-shadow: 0 0 0 3px rgba(134, 190, 206, 0.14);
+}
+
+.cf-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+/* ==========================================================================
+   Toast & Live HUD Broadcast Stack
+   ========================================================================== */
+.cf-toast-stack {
+  position: fixed;
+  top: calc(var(--nav-h) + 14px);
+  right: 20px;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 420px;
+  width: calc(100vw - 40px);
+  pointer-events: none;
+}
+
+.cf-toast {
+  pointer-events: auto;
+  background: rgba(16, 17, 19, 0.96);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--ice);
+  border-radius: var(--r-sm);
+  padding: 13px 16px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  animation: cfSlideIn 0.35s var(--ease-out) both;
+}
+
+.cf-toast.sev-first_blood {
+  border-left-color: var(--gold);
+  border-color: var(--gold-border);
+  background: linear-gradient(135deg, rgba(24, 20, 12, 0.96), rgba(16, 17, 19, 0.96));
+}
+
+.cf-toast.sev-urgent,
+.cf-toast.sev-error {
+  border-left-color: var(--crimson);
+  border-color: var(--crimson-border);
+}
+
+.cf-toast.sev-warning {
+  border-left-color: var(--amber);
+  border-color: var(--amber-border);
+}
+
+.cf-toast.sev-success {
+  border-left-color: var(--mint);
+  border-color: var(--mint-border);
+}
+
+.cf-toast-title {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cf-toast-body {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Footer (CyberFest 2027 · CBIT Hyderabad + Live IST Clock)
+   ========================================================================== */
+.cf-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--hairline);
+  background: rgba(6, 7, 9, 0.92);
+  padding: 28px 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.cf-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cf-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.cf-footer-links a:hover {
+  color: var(--ice);
+}
+
+/* Demo Preview Ribbon */
+.cf-demo-banner {
+  background: linear-gradient(90deg, rgba(134, 190, 206, 0.16), rgba(232, 197, 107, 0.14), rgba(134, 190, 206, 0.16));
+  border-bottom: 1px solid var(--ice-border);
+  padding: 8px 16px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 65;
+}
+
+/* Responsive Utilities */
+.cf-mobile-toggle {
+  display: none;
+}
+
+@media (max-width: 920px) {
+  .cf-nav-links {
+    display: none;
+  }
+  .cf-brand-sub {
+    display: none;
+  }
+  .cf-mobile-toggle {
+    display: inline-flex;
+  }
+}

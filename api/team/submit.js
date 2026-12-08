@@ -1,0 +1,239 @@
+import { FieldValue } from '../../lib/firebase-admin.js';
+import { requireTeamPlayer, handleApiError } from '../../lib/auth.js';
+import {
+  normalizeEventConfig,
+  computeEventClock,
+  getChallengeTierDefaults,
+  validateFlagFormat,
+  hashFlag,
+  verifyFlagHash,
+} from '../../lib/scoring.js';
+import { checkSubmissionRateLimit } from '../../lib/rate-limit.js';
+import { json, errorResponse, readJsonBody, getClientIp, handleOptions } from '../../lib/http.js';
+
+export function OPTIONS() {
+  return handleOptions();
+}
+
+export async function POST(request) {
+  try {
+    const { user, team, db } = await requireTeamPlayer(request);
+    const body = await readJsonBody(request);
+    const challengeId = String(body.challengeId || '').trim();
+    const submittedFlag = String(body.flag || '').trim();
+
+    if (!challengeId) {
+      return errorResponse('Missing challengeId.', 400, 'MISSING_CHALLENGE');
+    }
+    if (!submittedFlag) {
+      return errorResponse('Please enter a flag.', 400, 'MISSING_FLAG');
+    }
+    if (!validateFlagFormat(submittedFlag)) {
+      return errorResponse('Invalid flag format. Flags must match DDC{...}.', 400, 'INVALID_FLAG_FORMAT');
+    }
+
+    // 1. Authoritative server clock check
+    const cfgSnap = await db.collection('ctfConfig').doc('event').get();
+    const eventConfig = normalizeEventConfig(cfgSnap.exists ? cfgSnap.data() : null);
+    const event = computeEventClock(eventConfig);
+    if (!event.canPlay) {
+      return errorResponse(
+        event.effectiveStatus === 'paused'
+          ? 'Submissions are paused by CTF Administration.'
+          : event.effectiveStatus === 'ended'
+          ? 'The CTF has ended. Submissions are closed.'
+          : 'The CTF has not started yet.',
+        403,
+        'EVENT_NOT_LIVE'
+      );
+    }
+
+    // 2. Sliding-window rate limit
+    const rate = await checkSubmissionRateLimit(db, team.id, challengeId);
+    if (!rate.allowed) {
+      return errorResponse(
+        `${rate.reason} Retry in ${rate.retryAfterSec}s.`,
+        429,
+        'RATE_LIMITED',
+        { retryAfterSec: rate.retryAfterSec }
+      );
+    }
+
+    // 3. Verify challenge & secret exist
+    const [chalSnap, secretSnap] = await Promise.all([
+      db.collection('ctfChallenges').doc(challengeId).get(),
+      db.collection('ctfSecrets').doc(challengeId).get(),
+    ]);
+
+    if (!chalSnap.exists || !chalSnap.data().isActive) {
+      return errorResponse('Challenge not found or inactive.', 404, 'CHALLENGE_NOT_FOUND');
+    }
+    if (!secretSnap.exists || !secretSnap.data().flagHash) {
+      return errorResponse('Challenge flag validator is not configured yet.', 503, 'FLAG_NOT_CONFIGURED');
+    }
+
+    const secret = secretSnap.data();
+    const isCorrect = verifyFlagHash(submittedFlag, secret.flagHash, Boolean(secret.caseInsensitive));
+    const submittedHash = hashFlag(submittedFlag, Boolean(secret.caseInsensitive));
+
+    // 4. Audit log EVERY submission attempt (anti-cheat & flag-sharing forensics)
+    await db.collection('ctfSubmissions').add({
+      teamId: team.id,
+      teamName: team.name,
+      challengeId,
+      challengeTitle: chalSnap.data().title || challengeId,
+      uid: user.uid,
+      email: user.email,
+      playerName: user.name,
+      submittedHash,
+      isCorrect,
+      ip: getClientIp(request),
+      createdAt: FieldValue.serverTimestamp(),
+    });
+
+    if (!isCorrect) {
+      return json(
+        {
+          ok: true,
+          correct: false,
+          message: 'Incorrect flag. Keep digging.',
+        },
+        200
+      );
+    }
+
+    // 5. Atomic Firestore Transaction: prevent double solve + atomic First Blood + score update
+    const solveDocId = `${team.id}_${challengeId}`;
+    const solveRef = db.collection('ctfSolves').doc(solveDocId);
+    const chalRef = db.collection('ctfChallenges').doc(challengeId);
+    const teamRef = db.collection('teams').doc(team.id);
+    const scoreboardRef = db.collection('scoreboard').doc(team.id);
+
+    const txResult = await db.runTransaction(async (tx) => {
+      const [existingSolve, freshChal, freshTeam] = await Promise.all([
+        tx.get(solveRef),
+        tx.get(chalRef),
+        tx.get(teamRef),
+      ]);
+
+      if (existingSolve.exists) {
+        return { alreadySolved: true };
+      }
+      if (!freshChal.exists || !freshChal.data().isActive) {
+        throw Object.assign(new Error('Challenge is no longer active.'), { status: 404, code: 'CHALLENGE_NOT_FOUND' });
+      }
+      if (!freshTeam.exists || freshTeam.data().banned) {
+        throw Object.assign(new Error('Team is disqualified or missing.'), { status: 403, code: 'TEAM_BANNED' });
+      }
+
+      const cData = freshChal.data();
+      const tData = freshTeam.data();
+      const defaults = getChallengeTierDefaults(cData.difficulty, eventConfig);
+
+      const basePoints = Number(cData.basePoints ?? defaults.basePoints);
+      const firstBloodBonus = Number(cData.firstBloodBonus ?? defaults.firstBloodBonus);
+      const prevSolveCount = Number(cData.solveCount || 0);
+      const isFirstBlood = prevSolveCount === 0 && !cData.firstBloodTeamId;
+      const awardedBonus = isFirstBlood ? firstBloodBonus : 0;
+      const awardedPoints = basePoints + awardedBonus;
+
+      const newScore = Math.max(0, Number(tData.score || 0) + awardedPoints);
+      const newSolveCount = Number(tData.solveCount || 0) + 1;
+      const nowServerTs = FieldValue.serverTimestamp();
+
+      tx.set(solveRef, {
+        teamId: team.id,
+        teamName: tData.name || team.name,
+        challengeId,
+        challengeTitle: cData.title || challengeId,
+        domain: cData.domain || 'web',
+        difficulty: cData.difficulty || 'hard',
+        solvedByUid: user.uid,
+        solvedByEmail: user.email,
+        solvedByName: user.name,
+        basePoints,
+        firstBloodBonus: awardedBonus,
+        awardedPoints,
+        isFirstBlood,
+        solvedAt: nowServerTs,
+      });
+
+      const chalUpdate = {
+        solveCount: prevSolveCount + 1,
+      };
+      if (isFirstBlood) {
+        chalUpdate.firstBloodTeamId = team.id;
+        chalUpdate.firstBloodTeamName = tData.name || team.name;
+        chalUpdate.firstBloodAt = nowServerTs;
+      }
+      tx.update(chalRef, chalUpdate);
+
+      tx.update(teamRef, {
+        score: newScore,
+        solveCount: newSolveCount,
+        lastSolveAt: nowServerTs,
+      });
+
+      tx.set(
+        scoreboardRef,
+        {
+          name: tData.name || team.name,
+          score: newScore,
+          solveCount: newSolveCount,
+          lastSolveAt: nowServerTs,
+        },
+        { merge: true }
+      );
+
+      return {
+        alreadySolved: false,
+        isFirstBlood,
+        basePoints,
+        firstBloodBonus: awardedBonus,
+        awardedPoints,
+        newScore,
+        newSolveCount,
+        challengeTitle: cData.title || challengeId,
+        teamName: tData.name || team.name,
+      };
+    });
+
+    if (txResult.alreadySolved) {
+      return json({
+        ok: true,
+        correct: true,
+        alreadySolved: true,
+        message: 'Your team has already captured this flag.',
+      });
+    }
+
+    // 6. Broadcast live First Blood announcement automatically!
+    if (txResult.isFirstBlood) {
+      await db.collection('ctfAnnouncements').add({
+        title: `FIRST BLOOD · ${txResult.challengeTitle}`,
+        message: `${txResult.teamName} drew First Blood on "${txResult.challengeTitle}" (+${txResult.awardedPoints} pts incl. +${txResult.firstBloodBonus} bonus)!`,
+        severity: 'first_blood',
+        pinned: false,
+        createdBy: 'SYSTEM',
+        createdAt: FieldValue.serverTimestamp(),
+      });
+    }
+
+    return json({
+      ok: true,
+      correct: true,
+      alreadySolved: false,
+      isFirstBlood: txResult.isFirstBlood,
+      basePoints: txResult.basePoints,
+      firstBloodBonus: txResult.firstBloodBonus,
+      awardedPoints: txResult.awardedPoints,
+      newScore: txResult.newScore,
+      newSolveCount: txResult.newSolveCount,
+      message: txResult.isFirstBlood
+        ? `FIRST BLOOD! Flag captured (+${txResult.awardedPoints} pts).`
+        : `Flag captured! (+${txResult.awardedPoints} pts).`,
+    });
+  } catch (err) {
+    return handleApiError(err);
+  }
+}

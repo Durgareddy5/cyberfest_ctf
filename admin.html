@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Admin War Room · CyberFest 2027 CTF</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <div id="demo-banner" class="cf-demo-banner" style="display:none">
+      <span>⚡ ADMIN WAR ROOM PREVIEW — All buttons (timer start/pause, ban/unban, broadcasts, challenge studio) work interactively in memory!</span>
+      <a href="/arena.html?demo=1" class="cf-btn cf-btn-sm cf-ice-btn">Preview Arena</a>
+      <a href="/scoreboard.html?demo=1" class="cf-btn cf-btn-sm cf-ghost">Preview Scoreboard</a>
+    </div>
+
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/index.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub" style="color:var(--gold)">ADMIN WAR ROOM</span>
+        </a>
+
+        <nav class="cf-nav-links">
+          <a href="/arena.html" class="cf-nav-link">Arena Preview</a>
+          <a href="/scoreboard.html" class="cf-nav-link">Scoreboard</a>
+          <a href="/scoreboard.html?projector=1" target="_blank" class="cf-nav-link">Projector ↗</a>
+        </nav>
+
+        <div class="cf-nav-actions">
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-btn cf-btn-sm cf-ghost" id="admin-refresh-btn">↻ Sync</button>
+          <button type="button" class="cf-btn cf-btn-sm cf-ghost" id="admin-signout-btn">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="cf-container" style="flex:1">
+      <section class="admin-header">
+        <div>
+          <div class="eyebrow">DDC COMMAND CENTER · ADMIN_EMAILS VERIFIED</div>
+          <h1 class="font-display" style="font-size:2rem;margin-top:6px">Competition War Room</h1>
+          <div class="font-mono muted" style="font-size:0.74rem;margin-top:3px" id="admin-identity">Authenticating admin clearance...</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <span id="admin-event-pill" class="cf-pill cf-pill-ice"><span class="live-dot"></span>SYNCING</span>
+          <div class="cf-panel" style="padding:8px 16px;font-family:var(--font-mono);font-size:1.05rem" id="admin-clock">--:--:--</div>
+        </div>
+      </section>
+
+      <!-- Live Ops KPIs -->
+      <section class="admin-metrics">
+        <div class="cf-panel admin-kpi">
+          <div class="admin-kpi-val ice" id="kpi-teams">0</div>
+          <div class="admin-kpi-lbl">ACTIVE TEAMS</div>
+        </div>
+        <div class="cf-panel admin-kpi">
+          <div class="admin-kpi-val crimson" id="kpi-banned">0</div>
+          <div class="admin-kpi-lbl">DISQUALIFIED</div>
+        </div>
+        <div class="cf-panel admin-kpi">
+          <div class="admin-kpi-val" id="kpi-challenges">0 / 20</div>
+          <div class="admin-kpi-lbl">ACTIVE CHALLENGES</div>
+        </div>
+        <div class="cf-panel admin-kpi">
+          <div class="admin-kpi-val mint" id="kpi-solves">0</div>
+          <div class="admin-kpi-lbl">TOTAL SOLVES</div>
+        </div>
+        <div class="cf-panel admin-kpi">
+          <div class="admin-kpi-val gold" id="kpi-accuracy">0%</div>
+          <div class="admin-kpi-lbl">FLAG ACCURACY</div>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab active" data-tab="event">01 · EVENT CLOCK &amp; SCORING</button>
+        <button type="button" class="admin-tab" data-tab="teams">02 · TEAMS &amp; PLAYERS</button>
+        <button type="button" class="admin-tab" data-tab="challenges">03 · CHALLENGE &amp; HINT STUDIO</button>
+        <button type="button" class="admin-tab" data-tab="broadcasts">04 · LIVE BROADCASTS</button>
+        <button type="button" class="admin-tab" data-tab="intel">05 · ANTI-CHEAT &amp; AUDIT</button>
+      </div>
+
+      <!-- TAB 1: EVENT CLOCK & SCORING -->
+      <section id="tab-event" class="tab-pane active">
+        <div class="admin-grid-2">
+          <div class="cf-panel cf-panel-corners admin-card">
+            <h3>Live Event Timer Controls</h3>
+            <p class="muted" style="font-size:0.86rem;margin-bottom:18px">
+              Controls server-authoritative clock in <code>ctfConfig/event</code>. Players' arenas lock/unlock automatically.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+              <button type="button" class="cf-btn cf-ice-btn" data-ev-action="start">▶ Start CTF Live</button>
+              <button type="button" class="cf-btn cf-ghost" data-ev-action="pause">⏸ Pause Clock</button>
+              <button type="button" class="cf-btn cf-solid" data-ev-action="resume">▶ Resume</button>
+              <button type="button" class="cf-btn cf-ghost" data-ev-action="extend">+15 Min</button>
+              <button type="button" class="cf-btn cf-danger" data-ev-action="end">■ End CTF</button>
+              <button type="button" class="cf-btn cf-ghost" data-ev-action="reset_pre_event">↺ Reset Standby</button>
+            </div>
+
+            <div class="form-grid-2" style="padding-top:16px;border-top:1px solid var(--hairline)">
+              <div>
+                <label class="cf-label" for="cfg-duration">Duration (Minutes · 1050 = 17.5h)</label>
+                <input type="number" id="cfg-duration" class="cf-input mono" value="1050" min="5" />
+              </div>
+              <div>
+                <label class="cf-label" for="cfg-frozen">Scoreboard Freeze</label>
+                <select id="cfg-frozen" class="cf-select mono">
+                  <option value="false">LIVE (UNFROZEN)</option>
+                  <option value="true">FROZEN (FINAL PUSH)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="cf-panel cf-panel-corners admin-card">
+            <h3>Tier Scoring &amp; First Blood Bounties</h3>
+            <form id="scoring-form" style="display:flex;flex-direction:column;gap:14px">
+              <div class="form-grid-2">
+                <div>
+                  <label class="cf-label">Hard Base Pts (≥30m)</label>
+                  <input type="number" id="sc-hard-base" class="cf-input mono" value="300" />
+                </div>
+                <div>
+                  <label class="cf-label">Hard First Blood Bonus</label>
+                  <input type="number" id="sc-hard-fb" class="cf-input mono" value="50" />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div>
+                  <label class="cf-label">Very Hard Base Pts (≥1h)</label>
+                  <input type="number" id="sc-vh-base" class="cf-input mono" value="500" />
+                </div>
+                <div>
+                  <label class="cf-label">Very Hard First Blood Bonus</label>
+                  <input type="number" id="sc-vh-fb" class="cf-input mono" value="100" />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div>
+                  <label class="cf-label">Intense Base Pts (≥1h30m)</label>
+                  <input type="number" id="sc-int-base" class="cf-input mono" value="800" />
+                </div>
+                <div>
+                  <label class="cf-label">Intense First Blood Bonus</label>
+                  <input type="number" id="sc-int-fb" class="cf-input mono" value="150" />
+                </div>
+              </div>
+              <button type="submit" class="cf-btn cf-solid" style="align-self:flex-start">Save Scoring &amp; Clock Config</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TEAMS & PLAYERS -->
+      <section id="tab-teams" class="tab-pane">
+        <div class="cf-panel admin-card" style="margin-bottom:20px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
+            <div>
+              <h3 style="margin-bottom:4px">Shared cyberfest.in Team Onboarding</h3>
+              <p class="muted" style="font-size:0.86rem" id="sync-reg-summary">
+                Syncs registered CTF teams from the shared <code>registrations</code> collection (<code>track == "ctf"</code>) into <code>teams</code> &amp; <code>scoreboard</code>.
+              </p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button type="button" id="btn-sync-regs" class="cf-btn cf-ice-btn">↻ Sync from registrations</button>
+              <button type="button" id="btn-export-csv" class="cf-btn cf-ghost">⬇ Export CSV</button>
+            </div>
+          </div>
+
+          <form id="create-team-form" style="margin-top:18px;padding-top:18px;border-top:1px solid var(--hairline)">
+            <div class="cf-label">MANUAL TEAM ONBOARDING</div>
+            <div class="form-grid-3" style="margin-top:8px">
+              <input type="text" id="new-team-name" class="cf-input" placeholder="Team Name (e.g. IITB_NullSet)" required />
+              <input type="text" id="new-team-inst" class="cf-input" placeholder="College / Institution" />
+              <input type="text" id="new-team-emails" class="cf-input mono" placeholder="Google emails (comma separated)" required />
+            </div>
+            <button type="submit" class="cf-btn cf-btn-sm cf-solid" style="margin-top:10px">+ Onboard Team</button>
+          </form>
+        </div>
+
+        <div class="cf-panel" style="overflow:hidden">
+          <div style="padding:14px 18px;border-bottom:1px solid var(--hairline);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <span class="font-mono muted" style="font-size:0.74rem" id="admin-teams-count">0 TEAMS</span>
+            <input type="search" id="admin-team-search" class="cf-input mono" placeholder="Search team, email, or college..." style="max-width:300px;padding:7px 12px;font-size:0.78rem" />
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Team</th>
+                  <th>Google Member Emails</th>
+                  <th>Score / Solves / Hints</th>
+                  <th>Status</th>
+                  <th style="text-align:right">Controls</th>
+                </tr>
+              </thead>
+              <tbody id="admin-teams-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CHALLENGE & HINT STUDIO -->
+      <section id="tab-challenges" class="tab-pane">
+        <div class="admin-grid-2">
+          <div class="cf-panel cf-panel-corners admin-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <h3 id="chal-form-heading" style="margin:0">Create / Edit Challenge</h3>
+              <button type="button" id="chal-form-reset" class="cf-btn cf-btn-sm cf-ghost">New Blank</button>
+            </div>
+
+            <form id="chal-form" style="display:flex;flex-direction:column;gap:12px">
+              <input type="hidden" id="cf-edit-id" value="" />
+              <div class="form-grid-2">
+                <div>
+                  <label class="cf-label">Title</label>
+                  <input type="text" id="cf-title" class="cf-input" placeholder="e.g. Ring0 Feather Allocator" required />
+                </div>
+                <div>
+                  <label class="cf-label">Slug (optional)</label>
+                  <input type="text" id="cf-slug" class="cf-input mono" placeholder="auto-generated" />
+                </div>
+              </div>
+
+              <div class="form-grid-3">
+                <div>
+                  <label class="cf-label">Domain</label>
+                  <select id="cf-domain" class="cf-select mono">
+                    <option value="web">01 · Web Exploitation</option>
+                    <option value="crypto">02 · Cryptography</option>
+                    <option value="pwn">03 · Binary Exploitation</option>
+                    <option value="rev">04 · Reverse Engineering</option>
+                    <option value="forensics">05 · Digital Forensics</option>
+                    <option value="network">06 · Network Security</option>
+                    <option value="osint">07 · OSINT</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="cf-label">Difficulty Tier</label>
+                  <select id="cf-diff" class="cf-select mono">
+                    <option value="hard">HARD (≥30m · 300pts)</option>
+                    <option value="very_hard">VERY HARD (≥1h · 500pts)</option>
+                    <option value="intense">INTENSE (≥1h30m · 800pts)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="cf-label">Visibility</label>
+                  <select id="cf-active" class="cf-select mono">
+                    <option value="true">PUBLISHED</option>
+                    <option value="false">DRAFT / HIDDEN</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid-3">
+                <div>
+                  <label class="cf-label">Base Points</label>
+                  <input type="number" id="cf-pts" class="cf-input mono" value="300" />
+                </div>
+                <div>
+                  <label class="cf-label">First Blood Bonus</label>
+                  <input type="number" id="cf-fb" class="cf-input mono" value="50" />
+                </div>
+                <div>
+                  <label class="cf-label">Order #</label>
+                  <input type="number" id="cf-order" class="cf-input mono" value="10" />
+                </div>
+              </div>
+
+              <div>
+                <label class="cf-label">Flag (stored strictly as HMAC-SHA256 in ctfSecrets · format DDC{...})</label>
+                <input type="text" id="cf-flag" class="cf-input mono" placeholder="DDC{...} (leave blank when editing to keep existing flag)" />
+              </div>
+
+              <div class="form-grid-2">
+                <div>
+                  <label class="cf-label">Connection Info (LAN IP / URL / nc)</label>
+                  <input type="text" id="cf-conn" class="cf-input mono" placeholder="nc 10.27.0.31 9999" />
+                </div>
+                <div>
+                  <label class="cf-label">Tags (comma separated)</label>
+                  <input type="text" id="cf-tags" class="cf-input mono" placeholder="Kernel, UAF, SMEP" />
+                </div>
+              </div>
+
+              <div>
+                <label class="cf-label">Mission Description (Markdown supported)</label>
+                <textarea id="cf-desc" class="cf-textarea" rows="4" placeholder="Challenge backstory, scope, notes..."></textarea>
+              </div>
+
+              <div style="padding-top:10px;border-top:1px solid var(--hairline)">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <span class="cf-label" style="margin:0">PER-CHALLENGE HINTS (WITH POINT PENALTY)</span>
+                  <button type="button" id="btn-add-hint-row" class="cf-btn cf-btn-sm cf-ghost">+ Add Hint</button>
+                </div>
+                <div id="hint-builder-list"></div>
+              </div>
+
+              <button type="submit" class="cf-btn cf-ice-btn">Save Challenge &amp; Secrets</button>
+            </form>
+          </div>
+
+          <div class="cf-panel" style="overflow:hidden">
+            <div style="padding:16px 18px;border-bottom:1px solid var(--hairline);font-family:var(--font-mono);font-size:0.74rem;color:var(--text-muted)">
+              CHALLENGE INVENTORY (<span id="admin-chal-count">0</span> / 20 TARGET)
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Challenge</th>
+                    <th>Tier / Pts</th>
+                    <th>Solves</th>
+                    <th style="text-align:right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-chals-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LIVE BROADCASTS -->
+      <section id="tab-broadcasts" class="tab-pane">
+        <div class="admin-grid-2">
+          <div class="cf-panel cf-panel-corners admin-card">
+            <h3>Push Live HUD Broadcast</h3>
+            <form id="ann-form" style="display:flex;flex-direction:column;gap:12px">
+              <div>
+                <label class="cf-label">Title</label>
+                <input type="text" id="ann-title" class="cf-input" placeholder="e.g. HINT DROPPED / 15 MIN WARNING" required />
+              </div>
+              <div>
+                <label class="cf-label">Message</label>
+                <textarea id="ann-msg" class="cf-textarea" rows="3" placeholder="Broadcast message shown on every operator's HUD..." required></textarea>
+              </div>
+              <div class="form-grid-2">
+                <div>
+                  <label class="cf-label">Severity</label>
+                  <select id="ann-sev" class="cf-select mono">
+                    <option value="info">INFO (ICE)</option>
+                    <option value="warning">WARNING (AMBER)</option>
+                    <option value="urgent">URGENT (CRIMSON)</option>
+                  </select>
+                </div>
+                <div style="display:flex;align-items:flex-end">
+                  <label style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:0.78rem;cursor:pointer;padding:10px 0">
+                    <input type="checkbox" id="ann-pin" /> Pin to top of feed
+                  </label>
+                </div>
+              </div>
+              <button type="submit" class="cf-btn cf-ice-btn" style="align-self:flex-start">Broadcast Live →</button>
+            </form>
+          </div>
+
+          <div class="cf-panel admin-card">
+            <h3>Active Broadcast Feed</h3>
+            <div id="admin-ann-list" style="display:flex;flex-direction:column;gap:10px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ANTI-CHEAT & AUDIT -->
+      <section id="tab-intel" class="tab-pane">
+        <div id="anticheat-alerts" style="margin-bottom:18px;display:flex;flex-direction:column;gap:10px"></div>
+
+        <div class="admin-grid-2">
+          <div class="cf-panel" style="overflow:hidden">
+            <div style="padding:14px 18px;border-bottom:1px solid var(--hairline);font-family:var(--font-mono);font-size:0.74rem;color:var(--ice)">
+              RECENT FLAG SUBMISSIONS STREAM
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Team / Player</th>
+                    <th>Challenge</th>
+                    <th>Result</th>
+                    <th>IP / Time</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-subs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="cf-panel" style="overflow:hidden">
+            <div style="padding:14px 18px;border-bottom:1px solid var(--hairline);font-family:var(--font-mono);font-size:0.74rem;color:var(--gold)">
+              IMMUTABLE ADMIN AUDIT LOG
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Action</th>
+                    <th>Admin</th>
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Admin War Room · Digital Defence Club, CBIT</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/js/pages/admin.js"></script>
+</body>
+</html>

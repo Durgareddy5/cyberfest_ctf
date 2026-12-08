@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Operator Login · CyberFest 2027 CTF</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/css/landing.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/index.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">OPERATOR AUTH</span>
+        </a>
+        <div class="cf-nav-actions">
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <a href="/scoreboard.html" class="cf-btn cf-btn-sm cf-ghost">Scoreboard</a>
+          <a href="/index.html" class="cf-btn cf-btn-sm cf-ghost">← Home</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="login-shell">
+      <section class="cf-panel cf-panel-corners login-card">
+        <div class="eyebrow">SHARED CYBERFEST.IN AUTHENTICATION</div>
+        <h1 class="font-display" style="font-size:2.1rem;margin:14px 0 8px" data-scramble="OPERATOR SIGN-IN">OPERATOR SIGN-IN</h1>
+        <p style="font-size:0.92rem;color:var(--text-secondary);margin-bottom:24px">
+          Sign in with the <strong style="color:var(--text-primary)">Google account</strong> you registered on <a href="https://cyberfest.in" target="_blank" rel="noopener" class="ice">cyberfest.in</a>. Your individual login automatically binds to your CTF team — or unlocks the Admin War Room for authorized DDC officials.
+        </p>
+
+        <div id="login-env-warning" style="display:none;margin-bottom:18px;padding:14px 16px;border-radius:var(--r-sm);border:1px solid var(--amber-border);background:var(--amber-dim);font-size:0.84rem;color:var(--text-primary)">
+          <strong>Firebase Auth credentials not detected yet.</strong> Add your Firebase Web &amp; Admin keys to <code>.env</code> (see <code>.env.example</code>) for live Google Sign-In, or jump into the local interactive preview below:
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <a href="/arena.html?demo=1" class="cf-btn cf-btn-sm cf-ice-btn">Preview Arena</a>
+            <a href="/admin.html?demo=1" class="cf-btn cf-btn-sm cf-ghost">Preview Admin</a>
+          </div>
+        </div>
+
+        <button type="button" id="google-signin-btn" class="google-btn">
+          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div id="login-status" class="font-mono" style="margin-top:16px;font-size:0.78rem;color:var(--text-muted);min-height:20px"></div>
+
+        <!-- Resolved Session / Team Binding Card -->
+        <div id="session-card" class="session-box" style="display:none"></div>
+
+        <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--hairline);display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">
+          <span>AUTH · GOOGLE ONLY</span>
+          <span>DDC · CBIT HYDERABAD</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Capture The Flag</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/js/pages/login.js"></script>
+</body>
+</html>

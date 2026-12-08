@@ -1,0 +1,75 @@
+/* ==========================================================================
+   CyberFest 2027 CTF — Exact cyberfest.in Design System Tokens
+   Obsidian Void · Warm Bone · Signature Ice-Blue (#86BECE)
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces (exact cyberfest.in palette) */
+  --bg-void: #060709;
+  --bg-surface: #101113;
+  --bg-surface-2: #15171a;
+  --bg-elevated: rgba(16, 17, 19, 0.92);
+  --bg-glass: rgba(16, 17, 19, 0.78);
+
+  /* Brand Accent (exact cyberfest.in --blue) */
+  --ice: #86bece;
+  --ice-bright: #b4e2ef;
+  --ice-dim: rgba(134, 190, 206, 0.14);
+  --ice-border: rgba(134, 190, 206, 0.36);
+  --ice-glow: rgba(134, 190, 206, 0.26);
+
+  /* Typography Colors (exact cyberfest.in bone/stone) */
+  --text-primary: #f0f0eb;
+  --text-secondary: #c2c1bc;
+  --text-muted: #999895;
+  --text-faint: #5e6064;
+
+  /* Hairlines & Borders */
+  --hairline: #28292b;
+  --hairline-soft: rgba(240, 240, 235, 0.12);
+  --hairline-mid: rgba(240, 240, 235, 0.22);
+  --hairline-strong: rgba(240, 240, 235, 0.42);
+
+  /* Semantic Competition Accents (surgical, high-contrast) */
+  --gold: #e8c56b;
+  --gold-dim: rgba(232, 197, 107, 0.14);
+  --gold-border: rgba(232, 197, 107, 0.42);
+
+  --mint: #5ce1b8;
+  --mint-dim: rgba(92, 225, 184, 0.13);
+  --mint-border: rgba(92, 225, 184, 0.38);
+
+  --amber: #f0b45a;
+  --amber-dim: rgba(240, 180, 90, 0.14);
+  --amber-border: rgba(240, 180, 90, 0.4);
+
+  --crimson: #ff5470;
+  --crimson-dim: rgba(255, 84, 112, 0.14);
+  --crimson-border: rgba(255, 84, 112, 0.42);
+
+  /* Typography Families (exact cyberfest.in Google Fonts) */
+  --font-display: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Motion Curves (exact cyberfest.in spring-settle cubic-bezier) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 160ms;
+  --t-mid: 320ms;
+  --t-slow: 640ms;
+
+  /* Radii & Layout */
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-pill: 999px;
+  --nav-h: 68px;
+  --max-w: 1320px;
+}
+
+::selection {
+  background: var(--ice);
+  color: var(--bg-void);
+}
