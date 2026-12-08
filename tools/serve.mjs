@@ -1,50 +1,192 @@
-/**
- * Local development server mirroring Vercel static hosting + Web Request/Response `api/` handlers.
- * Usage: node tools/serve.mjs
- */
 import http from 'node:http';
+import net from 'node:net';
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-// Load .env.local / .env from project root if present (zero-dependency)
-function loadEnvFile(filePath) {
-  if (!fsSync.existsSync(filePath)) return;
-  const raw = fsSync.readFileSync(filePath, 'utf8');
-  for (const line of raw.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    const eqIdx = trimmed.indexOf('=');
-    if (eqIdx === -1) continue;
-    const key = trimmed.slice(0, eqIdx).trim();
-    let val = trimmed.slice(eqIdx + 1).trim();
-    if (
-      (val.startsWith('"') && val.endsWith('"')) ||
-      (val.startsWith("'") && val.endsWith("'"))
-    ) {
-      val = val.slice(1, -1);
+// .env.local is read first, so its values win over .env (exact cyberfest.in behavior)
+for (const file of ['.env.local', '.env']) {
+  const fp = path.join(ROOT_DIR, file);
+  if (fsSync.existsSync(fp)) process.loadEnvFile(fp);
+}
+
+function hasRealLiveCredentials() {
+  const pid = process.env.FIREBASE_PROJECT_ID || '';
+  const email = process.env.FIREBASE_CLIENT_EMAIL || '';
+  const key = process.env.FIREBASE_PRIVATE_KEY || '';
+  const hasAdmin3 = Boolean(
+    pid &&
+      !pid.includes('your-firebase-project-id') &&
+      email &&
+      !email.includes('xxxxx') &&
+      key &&
+      !key.includes('YOUR_PRIVATE_KEY_HERE')
+  );
+  const hasAdminJson = Boolean(
+    process.env.FIREBASE_SERVICE_ACCOUNT || process.env.FIREBASE_SERVICE_ACCOUNT_FILE
+  );
+  const webKey = process.env.FIREBASE_WEB_API_KEY || '';
+  const webPid = process.env.FIREBASE_WEB_PROJECT_ID || '';
+  const webAppId = process.env.FIREBASE_WEB_APP_ID || '';
+  const hasWeb = Boolean(
+    webKey &&
+      !webKey.includes('your-web-api-key') &&
+      webPid &&
+      !webPid.includes('your-firebase-project-id') &&
+      webAppId &&
+      !webAppId.includes('xxxxxxxxxxxxxxxx')
+  );
+  return (hasAdmin3 || hasAdminJson) && hasWeb;
+}
+
+const args = process.argv.slice(2);
+const numericPortArg = args.find((a) => /^\d+$/.test(a));
+const PORT = Number(numericPortArg || process.env.PORT || 3000);
+
+const FORCE_LIVE = args.includes('--live');
+const FORCE_EMULATORS =
+  args.includes('--emulators') ||
+  args.includes('--emu') ||
+  Boolean(process.env.FIRESTORE_EMULATOR_HOST);
+const SKIP_SEED = args.includes('--no-seed');
+
+const HAS_LIVE_CREDS = hasRealLiveCredentials();
+const SHOULD_USE_EMULATORS = !FORCE_LIVE && (FORCE_EMULATORS || !HAS_LIVE_CREDS);
+
+const EMU_PROJECT = 'demo-cyberfest-2027';
+const EMU_HOST = '127.0.0.1';
+const FIRESTORE_PORT = 8180;
+const AUTH_PORT = 9199;
+const UI_PORT = 4407;
+
+function isPortOpen(host, port, timeoutMs = 180) {
+  return new Promise((resolve) => {
+    const sock = net.createConnection({ host, port });
+    const done = (ok) => {
+      sock.removeAllListeners();
+      sock.destroy();
+      resolve(ok);
+    };
+    sock.setTimeout(timeoutMs);
+    sock.once('connect', () => done(true));
+    sock.once('timeout', () => done(false));
+    sock.once('error', () => done(false));
+  });
+}
+
+async function waitForPorts(ports, maxWaitMs = 45000) {
+  const start = Date.now();
+  while (Date.now() - start < maxWaitMs) {
+    const checks = await Promise.all(ports.map((p) => isPortOpen(EMU_HOST, p, 250)));
+    if (checks.every(Boolean)) return true;
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  return false;
+}
+
+let emulatorChild = null;
+let emulatorModeActive = false;
+
+async function setupFirebaseMode() {
+  if (!SHOULD_USE_EMULATORS) {
+    delete process.env.FIRESTORE_EMULATOR_HOST;
+    delete process.env.FIREBASE_AUTH_EMULATOR_HOST;
+    delete process.env.GCLOUD_PROJECT;
+    emulatorModeActive = false;
+    return;
+  }
+
+  emulatorModeActive = true;
+  process.env.FIRESTORE_EMULATOR_HOST = `${EMU_HOST}:${FIRESTORE_PORT}`;
+  process.env.FIREBASE_AUTH_EMULATOR_HOST = `${EMU_HOST}:${AUTH_PORT}`;
+  process.env.GCLOUD_PROJECT = EMU_PROJECT;
+
+  // Safe local defaults for contributors without .env
+  if (!process.env.ADMIN_EMAILS) {
+    process.env.ADMIN_EMAILS = 'admin@cbit.ac.in';
+  }
+  if (!process.env.FLAG_PEPPER) {
+    process.env.FLAG_PEPPER = 'cyberfest-2027-local-emulator-pepper';
+  }
+
+  const [fsOpen, authOpen] = await Promise.all([
+    isPortOpen(EMU_HOST, FIRESTORE_PORT),
+    isPortOpen(EMU_HOST, AUTH_PORT),
+  ]);
+
+  if (fsOpen && authOpen) {
+    console.log(`  🔌 Connected to running local Firebase Emulators (${EMU_PROJECT} · 8180 / 9199).`);
+    return;
+  }
+
+  const reason = HAS_LIVE_CREDS
+    ? 'Emulator mode requested (--emulators)'
+    : 'No .env Firebase credentials found (contributor local emulator mode)';
+  console.log(`\n  🚀 ${reason}`);
+  console.log(`     Starting local Firebase Emulators (--project ${EMU_PROJECT} --only firestore,auth)...`);
+
+  const localFirebaseBin = path.join(ROOT_DIR, 'node_modules', '.bin', 'firebase');
+  const spawnCmd = fsSync.existsSync(localFirebaseBin) ? localFirebaseBin : 'npx';
+  const spawnArgs = fsSync.existsSync(localFirebaseBin)
+    ? ['emulators:start', '--project', EMU_PROJECT, '--only', 'firestore,auth']
+    : ['--yes', 'firebase-tools@13.35.1', 'emulators:start', '--project', EMU_PROJECT, '--only', 'firestore,auth'];
+
+  emulatorChild = spawn(spawnCmd, spawnArgs, {
+    cwd: ROOT_DIR,
+    stdio: 'inherit',
+  });
+
+  emulatorChild.on('exit', (code) => {
+    if (code && code !== 0) {
+      console.error(`  ⚠ Firebase Emulators exited with code ${code}`);
     }
-    if (!(key in process.env)) {
-      process.env[key] = val;
-    }
+  });
+
+  const ready = await waitForPorts([FIRESTORE_PORT, AUTH_PORT]);
+  if (!ready) {
+    console.error('  ⚠ Timed out waiting for Firebase Emulators on 127.0.0.1:8180 & 9199 (check Java 17+).');
+    return;
+  }
+
+  if (!SKIP_SEED) {
+    console.log('  🌱 Auto-seeding local Firebase Emulators...');
+    await new Promise((resolve) => {
+      const seeder = spawn(process.execPath, [path.join(__dirname, 'seed-emulator.mjs')], {
+        cwd: ROOT_DIR,
+        stdio: 'inherit',
+        env: process.env,
+      });
+      seeder.on('exit', () => resolve());
+    });
   }
 }
 
-loadEnvFile(path.join(ROOT_DIR, '.env.local'));
-loadEnvFile(path.join(ROOT_DIR, '.env'));
+function cleanupEmulators() {
+  if (emulatorChild && !emulatorChild.killed) {
+    emulatorChild.kill('SIGINT');
+  }
+}
 
-const PORT = Number(process.env.PORT || 3000);
+process.on('SIGINT', () => {
+  cleanupEmulators();
+  process.exit(0);
+});
+process.on('SIGTERM', () => {
+  cleanupEmulators();
+  process.exit(0);
+});
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.mjs': 'application/javascript; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
@@ -60,6 +202,7 @@ const BLOCKED_PREFIXES = ['/lib/', '/tools/', '/node_modules/', '/.git/', '/.env
 const BLOCKED_FILES = new Set([
   '/package.json',
   '/package-lock.json',
+  '/firebase.json',
   '/firestore.rules',
   '/firestore.indexes.json',
   '/vercel.json',
@@ -68,8 +211,12 @@ const BLOCKED_FILES = new Set([
 async function readNodeBody(req) {
   if (req.method === 'GET' || req.method === 'HEAD') return undefined;
   const chunks = [];
+  let size = 0;
   for await (const chunk of req) {
-    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+    const buf = typeof chunk === 'string' ? Buffer.from(chunk) : chunk;
+    size += buf.length;
+    if (size > 1_000_000) throw Object.assign(new Error('Request too large.'), { status: 413 });
+    chunks.push(buf);
   }
   return chunks.length ? Buffer.concat(chunks) : undefined;
 }
@@ -77,7 +224,7 @@ async function readNodeBody(req) {
 async function handleApi(req, res, urlObj) {
   const cleanPath = urlObj.pathname.replace(/\/+$/, '');
   const relPath = cleanPath.replace(/^\/api\/?/, '');
-  if (!relPath || relPath.includes('..')) {
+  if (!relPath || relPath.includes('..') || path.basename(relPath).startsWith('_')) {
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'API route not found' }));
     return;
@@ -144,14 +291,9 @@ async function handleApi(req, res, urlObj) {
     const buf = Buffer.from(await webResponse.arrayBuffer());
     res.end(buf);
   } catch (err) {
-    console.error(`[API Error] ${req.method} ${urlObj.pathname}:`, err);
-    res.writeHead(500, { 'Content-Type': 'application/json' });
-    res.end(
-      JSON.stringify({
-        error: 'Internal server error',
-        detail: err?.message || String(err),
-      })
-    );
+    console.error(`[API Error] ${req.method} ${urlObj.pathname}:`, err?.message || err);
+    res.writeHead(err?.status || 500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: err?.message || 'Internal server error' }));
   }
 }
 
@@ -162,21 +304,19 @@ async function handleStatic(req, res, urlObj) {
   if (
     pathname.includes('..') ||
     BLOCKED_FILES.has(pathname) ||
-    BLOCKED_PREFIXES.some((p) => pathname.startsWith(p))
+    BLOCKED_PREFIXES.some((p) => pathname.startsWith(p)) ||
+    /\.log$/i.test(pathname)
   ) {
-    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('403 Forbidden');
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('not found');
     return;
   }
 
   let target = path.join(ROOT_DIR, pathname);
   try {
     const stat = await fs.stat(target);
-    if (stat.isDirectory()) {
-      target = path.join(target, 'index.html');
-    }
+    if (stat.isDirectory()) target = path.join(target, 'index.html');
   } catch {
-    // Support Vercel cleanUrls: /arena -> /arena.html
     if (!path.extname(target)) {
       const htmlCandidate = `${target}.html`;
       try {
@@ -184,12 +324,12 @@ async function handleStatic(req, res, urlObj) {
         target = htmlCandidate;
       } catch {
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-        res.end('404 Not Found');
+        res.end('not found');
         return;
       }
     } else {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('404 Not Found');
+      res.end('not found');
       return;
     }
   }
@@ -204,9 +344,11 @@ async function handleStatic(req, res, urlObj) {
     res.end(content);
   } catch {
     res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('500 Server Error');
+    res.end('server error');
   }
 }
+
+await setupFirebaseMode();
 
 const server = http.createServer(async (req, res) => {
   const host = req.headers.host || `localhost:${PORT}`;

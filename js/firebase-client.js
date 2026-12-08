@@ -34,6 +34,11 @@ export async function initFirebaseClient() {
     const existing = appMod.getApps();
     const app = existing.length ? existing[0] : appMod.initializeApp(meta.firebaseConfig);
     const auth = authMod.getAuth(app);
+
+    if (meta?.emulators?.enabled && meta?.emulators?.authUrl) {
+      authMod.connectAuthEmulator(auth, meta.emulators.authUrl, { disableWarnings: false });
+    }
+
     await authMod.setPersistence(auth, authMod.browserLocalPersistence).catch(() => {});
 
     const provider = new authMod.GoogleAuthProvider();
