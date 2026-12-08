@@ -7,8 +7,6 @@ import {
   formatCountdownParts,
   formatTimeAgo,
   renderStatusPill,
-  isDemoMode,
-  setDemoMode,
 } from '../common.js';
 import { initLattice } from '../fx/lattice-canvas.js';
 import { initReticle } from '../fx/reticle.js';
@@ -18,7 +16,6 @@ import { triggerFlagBurst, showToast, showFirstBloodOverlay, escapeHtml } from '
 import { initTerminal } from '../terminal.js';
 import { waitForAuthUser, signOutUser } from '../firebase-client.js';
 import { apiRequest } from '../api-client.js';
-import { createDemoState } from '../demo-data.js';
 
 injectBrandEmblems();
 startISTFooterClock();
@@ -26,9 +23,6 @@ bindSoundToggleButton(document.getElementById('cf-sfx-btn'));
 initLattice('ambient');
 initReticle();
 const terminal = initTerminal({ prompt: 'arena@cyberfest27:~$' });
-
-const demoActive = isDemoMode();
-let demoState = demoActive ? createDemoState() : null;
 
 const state = {
   me: null,
@@ -43,17 +37,6 @@ const state = {
   viewMode: 'grid', // 'grid' | 'graph'
   openChalId: null,
 };
-
-// Setup Demo Banner if active
-if (demoActive) {
-  setDemoMode(true);
-  const banner = document.getElementById('demo-banner');
-  if (banner) banner.style.display = 'flex';
-  document.getElementById('exit-demo-btn')?.addEventListener('click', () => {
-    setDemoMode(false);
-    window.location.href = '/index.html';
-  });
-}
 
 // Render Domain Filter Pills
 const domainFiltersEl = document.getElementById('domain-filters');
@@ -108,7 +91,6 @@ viewGraphBtn.addEventListener('click', () => setViewMode('graph'));
 
 // Sign Out
 document.getElementById('btn-signout').addEventListener('click', async () => {
-  setDemoMode(false);
   await signOutUser().catch(() => {});
   window.location.href = '/login.html';
 });
@@ -390,24 +372,10 @@ async function handleHintUnlock(challengeId, hintId, cost) {
   }
 
   try {
-    let res;
-    if (demoActive) {
-      const c = demoState.challenges.find((x) => x.id === challengeId);
-      const h = c.hints.find((x) => x.id === hintId);
-      if (!h.unlocked) {
-        h.unlocked = true;
-        c.hintsSpent += h.cost;
-        c.effectivePoints = Math.max(0, c.basePoints - c.hintsSpent);
-        demoState.team.hintSpend += h.cost;
-        demoState.team.score = Math.max(0, demoState.team.score - h.cost);
-      }
-      res = { content: h.content, cost: h.cost, newScore: demoState.team.score };
-    } else {
-      res = await apiRequest('/api/team/hint', {
-        method: 'POST',
-        body: { challengeId, hintId },
-      });
-    }
+    const res = await apiRequest('/api/team/hint', {
+      method: 'POST',
+      body: { challengeId, hintId },
+    });
 
     soundFX.hintUnlock();
     showToast({
@@ -427,36 +395,10 @@ async function submitFlag(challengeId, flag, originBtn = null) {
   const flagInput = document.getElementById('drawer-flag-input');
 
   try {
-    let res;
-    if (demoActive) {
-      const c = demoState.challenges.find((x) => x.id === challengeId);
-      if (flag.trim() === c.demoFlag) {
-        const isFb = c.solveCount === 0;
-        const bonus = isFb ? c.firstBloodBonus : 0;
-        const awarded = c.basePoints + bonus;
-        c.solved = true;
-        c.solveCount += 1;
-        if (isFb) c.firstBloodTeamName = demoState.team.name;
-        c.solveMeta = { awardedPoints: awarded, isFirstBlood: isFb, solvedByName: demoState.user.name, solvedAt: Date.now() };
-        demoState.team.score += awarded;
-        demoState.team.solveCount += 1;
-        res = {
-          correct: true,
-          isFirstBlood: isFb,
-          awardedPoints: awarded,
-          firstBloodBonus: bonus,
-          newScore: demoState.team.score,
-          message: isFb ? `FIRST BLOOD! (+${awarded} pts)` : `Flag captured! (+${awarded} pts)`,
-        };
-      } else {
-        res = { correct: false, message: 'Incorrect flag. Keep digging.' };
-      }
-    } else {
-      res = await apiRequest('/api/team/submit', {
-        method: 'POST',
-        body: { challengeId, flag },
-      });
-    }
+    const res = await apiRequest('/api/team/submit', {
+      method: 'POST',
+      body: { challengeId, flag },
+    });
 
     if (res.correct) {
       if (feedback) {
@@ -773,23 +715,6 @@ const arenaGraph = new ArenaNodeGraph(
 
 // Data Sync
 async function refreshAll(announceNew = false) {
-  if (demoActive) {
-    state.me = {
-      user: demoState.user,
-      isAdmin: true,
-      team: demoState.team,
-      rank: 3,
-    };
-    state.event = demoState.event;
-    state.lastSyncMs = Date.now();
-    state.locked = false;
-    state.challenges = demoState.challenges;
-    renderHud();
-    renderChallenges();
-    renderAnnouncements(demoState.announcements, announceNew);
-    return;
-  }
-
   const [meRes, chalRes, annRes] = await Promise.all([
     apiRequest('/api/team/me'),
     apiRequest('/api/team/challenges'),
@@ -873,12 +798,10 @@ terminal.register('score', 'Show team score and rank', () => {
 
 // Boot
 async function boot() {
-  if (!demoActive) {
-    const user = await waitForAuthUser();
-    if (!user) {
-      window.location.href = '/login.html';
-      return;
-    }
+  const user = await waitForAuthUser();
+  if (!user) {
+    window.location.href = '/login.html';
+    return;
   }
   try {
     await refreshAll(false);

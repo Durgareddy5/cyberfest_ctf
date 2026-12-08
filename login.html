@@ -41,12 +41,8 @@
           Sign in with the <strong style="color:var(--text-primary)">Google account</strong> you registered on <a href="https://cyberfest.in" target="_blank" rel="noopener" class="ice">cyberfest.in</a>. Your individual login automatically binds to your CTF team — or unlocks the Admin War Room for authorized DDC officials.
         </p>
 
-        <div id="login-env-warning" style="display:none;margin-bottom:18px;padding:14px 16px;border-radius:var(--r-sm);border:1px solid var(--amber-border);background:var(--amber-dim);font-size:0.84rem;color:var(--text-primary)">
-          <strong>Firebase Auth credentials not detected yet.</strong> Add your Firebase Web &amp; Admin keys to <code>.env</code> (see <code>.env.example</code>) for live Google Sign-In, or jump into the local interactive preview below:
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-            <a href="/arena.html?demo=1" class="cf-btn cf-btn-sm cf-ice-btn">Preview Arena</a>
-            <a href="/admin.html?demo=1" class="cf-btn cf-btn-sm cf-ghost">Preview Admin</a>
-          </div>
+        <div id="login-env-warning" style="display:none;margin-bottom:18px;padding:14px 16px;border-radius:var(--r-sm);border:1px solid var(--crimson-border);background:var(--crimson-dim);font-size:0.84rem;color:var(--text-primary)">
+          <strong>Firebase Authentication is not configured on this server.</strong> Contact the CyberFest 2027 CTF administrators to verify environment variables.
         </div>
 
         <button type="button" id="google-signin-btn" class="google-btn">

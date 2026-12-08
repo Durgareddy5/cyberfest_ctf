@@ -4,8 +4,6 @@ import {
   formatCountdownParts,
   formatTimeAgo,
   renderStatusPill,
-  isDemoMode,
-  setDemoMode,
 } from '../common.js';
 import { initLattice } from '../fx/lattice-canvas.js';
 import { initReticle } from '../fx/reticle.js';
@@ -13,7 +11,6 @@ import { initScrollReveals } from '../fx/scramble.js';
 import { bindSoundToggleButton } from '../fx/audio-synth.js';
 import { escapeHtml } from '../fx/celebrations.js';
 import { initTerminal } from '../terminal.js';
-import { createDemoState } from '../demo-data.js';
 
 injectBrandEmblems();
 startISTFooterClock();
@@ -22,14 +19,6 @@ initLattice('ambient');
 initReticle();
 initScrollReveals();
 initTerminal({ prompt: 'telemetry@cyberfest27:~$' });
-
-const demoActive = isDemoMode();
-const demoState = demoActive ? createDemoState() : null;
-if (demoActive) {
-  setDemoMode(true);
-  const b = document.getElementById('demo-banner');
-  if (b) b.style.display = 'flex';
-}
 
 // Projector mode support (?projector=1)
 const params = new URLSearchParams(window.location.search);
@@ -314,28 +303,17 @@ function drawProgressionChart() {
 window.addEventListener('resize', () => drawProgressionChart());
 
 async function refreshScoreboard() {
-  if (demoActive) {
-    latestData = {
-      event: demoState.event,
-      lastSyncMs: Date.now(),
-      frozen: false,
-      rankings: demoState.teams.map((t, i) => ({ rank: i + 1, ...t })),
-      firstBloods: demoState.firstBloods,
-      timeline: demoState.timeline,
-    };
-  } else {
-    const res = await fetch('/api/scoreboard', { cache: 'no-store' });
-    const data = await res.json();
-    if (!data.ok) return;
-    latestData = {
-      event: data.event,
-      lastSyncMs: Date.now(),
-      frozen: Boolean(data.frozen),
-      rankings: data.rankings || [],
-      firstBloods: data.firstBloods || [],
-      timeline: data.timeline || [],
-    };
-  }
+  const res = await fetch('/api/scoreboard', { cache: 'no-store' });
+  const data = await res.json();
+  if (!data.ok) return;
+  latestData = {
+    event: data.event,
+    lastSyncMs: Date.now(),
+    frozen: Boolean(data.frozen),
+    rankings: data.rankings || [],
+    firstBloods: data.firstBloods || [],
+    timeline: data.timeline || [],
+  };
 
   if (latestData.event) {
     renderStatusPill(document.getElementById('sb-status-pill'), latestData.event.effectiveStatus);
