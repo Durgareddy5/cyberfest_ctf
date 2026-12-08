@@ -22,16 +22,6 @@ export const DIFFICULTY_META = {
   intense: { label: 'INTENSE', est: '≥ 1 HR 30 MIN', cls: 'cf-pill-crimson', pts: 800, fb: 150 },
 };
 
-export function isDemoMode() {
-  const params = new URLSearchParams(window.location.search);
-  return params.get('demo') === '1' || sessionStorage.getItem('cf27_demo') === '1';
-}
-
-export function setDemoMode(enabled) {
-  if (enabled) sessionStorage.setItem('cf27_demo', '1');
-  else sessionStorage.removeItem('cf27_demo');
-}
-
 export function formatCountdownParts(ms) {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
   const days = Math.floor(totalSec / 86400);

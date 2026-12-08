@@ -5,8 +5,6 @@ import {
   formatCountdownParts,
   formatTimeAgo,
   renderStatusPill,
-  isDemoMode,
-  setDemoMode,
 } from '../common.js';
 import { initLattice } from '../fx/lattice-canvas.js';
 import { initReticle } from '../fx/reticle.js';
@@ -14,21 +12,12 @@ import { bindSoundToggleButton, soundFX } from '../fx/audio-synth.js';
 import { showToast, escapeHtml } from '../fx/celebrations.js';
 import { waitForAuthUser, signOutUser } from '../firebase-client.js';
 import { apiRequest } from '../api-client.js';
-import { createDemoState } from '../demo-data.js';
 
 injectBrandEmblems();
 startISTFooterClock();
 bindSoundToggleButton(document.getElementById('cf-sfx-btn'));
 initLattice('ambient');
 initReticle();
-
-const demoActive = isDemoMode();
-const demoState = demoActive ? createDemoState() : null;
-if (demoActive) {
-  setDemoMode(true);
-  const b = document.getElementById('demo-banner');
-  if (b) b.style.display = 'flex';
-}
 
 const state = {
   event: null,
@@ -53,7 +42,6 @@ document.querySelectorAll('.admin-tab').forEach((btn) => {
 });
 
 document.getElementById('admin-signout-btn').addEventListener('click', async () => {
-  setDemoMode(false);
   await signOutUser().catch(() => {});
   window.location.href = '/login.html';
 });
@@ -111,29 +99,7 @@ document.querySelectorAll('[data-ev-action]').forEach((btn) => {
     if (action === 'extend') payload.addMinutes = 15;
 
     try {
-      if (demoActive) {
-        if (action === 'start') {
-          demoState.event.status = 'live';
-          demoState.event.effectiveStatus = 'live';
-        } else if (action === 'pause') {
-          demoState.event.status = 'paused';
-          demoState.event.effectiveStatus = 'paused';
-        } else if (action === 'resume') {
-          demoState.event.status = 'live';
-          demoState.event.effectiveStatus = 'live';
-        } else if (action === 'end') {
-          demoState.event.status = 'ended';
-          demoState.event.effectiveStatus = 'ended';
-          demoState.event.remainingMs = 0;
-        } else if (action === 'reset_pre_event') {
-          demoState.event.status = 'pre_event';
-          demoState.event.effectiveStatus = 'pre_event';
-        } else if (action === 'extend') {
-          demoState.event.remainingMs += 15 * 60_000;
-        }
-      } else {
-        await apiRequest('/api/admin/event', { method: 'POST', body: payload });
-      }
+      await apiRequest('/api/admin/event', { method: 'POST', body: payload });
       showToast({ title: 'EVENT UPDATED', message: `Executed: ${action.toUpperCase()}`, severity: 'success' });
       await refreshAll();
     } catch (err) {
@@ -165,11 +131,7 @@ document.getElementById('scoring-form').addEventListener('submit', async (e) => 
     },
   };
   try {
-    if (demoActive) {
-      Object.assign(demoState.event, body);
-    } else {
-      await apiRequest('/api/admin/event', { method: 'POST', body });
-    }
+    await apiRequest('/api/admin/event', { method: 'POST', body });
     showToast({ title: 'CONFIG SAVED', message: 'Scoring tiers & freeze setting updated.', severity: 'success' });
     await refreshAll();
   } catch (err) {
@@ -180,10 +142,6 @@ document.getElementById('scoring-form').addEventListener('submit', async (e) => 
 // Sync registrations -> teams
 document.getElementById('btn-sync-regs').addEventListener('click', async () => {
   try {
-    if (demoActive) {
-      showToast({ title: 'SYNC COMPLETE (PREVIEW)', message: 'All 7 preview teams already synced.', severity: 'success' });
-      return;
-    }
     const res = await apiRequest('/api/admin/teams', { method: 'POST', body: { action: 'sync_registrations' } });
     showToast({
       title: 'REGISTRATIONS SYNCED',
@@ -224,23 +182,10 @@ document.getElementById('create-team-form').addEventListener('submit', async (e)
   const institution = document.getElementById('new-team-inst').value.trim();
   const memberEmails = document.getElementById('new-team-emails').value.trim();
   try {
-    if (demoActive) {
-      demoState.teams.push({
-        id: `demo-${Date.now()}`,
-        name,
-        institution,
-        memberEmails: memberEmails.split(',').map((s) => s.trim()),
-        score: 0,
-        solveCount: 0,
-        hintSpend: 0,
-        banned: false,
-      });
-    } else {
-      await apiRequest('/api/admin/teams', {
-        method: 'POST',
-        body: { action: 'create', name, institution, memberEmails },
-      });
-    }
+    await apiRequest('/api/admin/teams', {
+      method: 'POST',
+      body: { action: 'create', name, institution, memberEmails },
+    });
     e.target.reset();
     showToast({ title: 'TEAM ONBOARDED', message: `${name} added cleanly.`, severity: 'success' });
     await refreshAll();
@@ -284,29 +229,10 @@ document.getElementById('chal-form').addEventListener('submit', async (e) => {
   };
 
   try {
-    if (demoActive) {
-      if (editId) {
-        const idx = demoState.challenges.findIndex((c) => c.id === editId);
-        if (idx >= 0) Object.assign(demoState.challenges[idx], payload, { effectivePoints: payload.basePoints });
-      } else {
-        const id = payload.slug || payload.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        demoState.challenges.push({
-          ...payload,
-          id,
-          slug: id,
-          tags: payload.tags.split(',').map((s) => s.trim()).filter(Boolean),
-          effectivePoints: payload.basePoints,
-          solveCount: 0,
-          solved: false,
-          demoFlag: payload.flag || 'DDC{demo_custom}',
-        });
-      }
-    } else {
-      await apiRequest('/api/admin/challenges', {
-        method: editId ? 'PATCH' : 'POST',
-        body: payload,
-      });
-    }
+    await apiRequest('/api/admin/challenges', {
+      method: editId ? 'PATCH' : 'POST',
+      body: payload,
+    });
     showToast({ title: 'CHALLENGE SAVED', message: payload.title, severity: 'success' });
     resetChalForm();
     await refreshAll();
@@ -323,22 +249,10 @@ document.getElementById('ann-form').addEventListener('submit', async (e) => {
   const severity = document.getElementById('ann-sev').value;
   const pinned = document.getElementById('ann-pin').checked;
   try {
-    if (demoActive) {
-      demoState.announcements.unshift({
-        id: `ann-${Date.now()}`,
-        title,
-        message,
-        severity,
-        pinned,
-        createdBy: 'PREVIEW ADMIN',
-        createdAt: Date.now(),
-      });
-    } else {
-      await apiRequest('/api/admin/announcements', {
-        method: 'POST',
-        body: { title, message, severity, pinned },
-      });
-    }
+    await apiRequest('/api/admin/announcements', {
+      method: 'POST',
+      body: { title, message, severity, pinned },
+    });
     e.target.reset();
     showToast({ title: 'BROADCAST PUSHED', message: title, severity });
     await refreshAll();
@@ -390,15 +304,10 @@ function renderTeamsTable() {
       const reason = currentlyBanned ? '' : prompt('Reason for disqualification (shown to team):', 'Rule violation');
       if (!currentlyBanned && reason === null) return;
       try {
-        if (demoActive) {
-          const t = demoState.teams.find((x) => x.id === teamId);
-          if (t) t.banned = !currentlyBanned;
-        } else {
-          await apiRequest('/api/admin/teams', {
-            method: 'PATCH',
-            body: { teamId, banned: !currentlyBanned, banReason: reason },
-          });
-        }
+        await apiRequest('/api/admin/teams', {
+          method: 'PATCH',
+          body: { teamId, banned: !currentlyBanned, banReason: reason },
+        });
         showToast({ title: currentlyBanned ? 'TEAM RESTORED' : 'TEAM DISQUALIFIED', message: teamId, severity: currentlyBanned ? 'success' : 'warning' });
         await refreshAll();
       } catch (err) {
@@ -416,15 +325,10 @@ function renderTeamsTable() {
       if (!delta) return;
       const reason = prompt('Audit log reason:', 'Manual verification adjustment') || 'Manual adjustment';
       try {
-        if (demoActive) {
-          const t = demoState.teams.find((x) => x.id === teamId);
-          if (t) t.score = Math.max(0, t.score + delta);
-        } else {
-          await apiRequest('/api/admin/teams', {
-            method: 'PATCH',
-            body: { teamId, scoreDelta: delta, reason },
-          });
-        }
+        await apiRequest('/api/admin/teams', {
+          method: 'PATCH',
+          body: { teamId, scoreDelta: delta, reason },
+        });
         showToast({ title: 'SCORE ADJUSTED', message: `Applied ${delta > 0 ? '+' : ''}${delta} pts`, severity: 'success' });
         await refreshAll();
       } catch (err) {
@@ -490,11 +394,7 @@ function renderChallengesTable() {
       const id = btn.dataset.delChal;
       if (!confirm(`Delete challenge "${id}" permanently?`)) return;
       try {
-        if (demoActive) {
-          demoState.challenges = demoState.challenges.filter((x) => x.id !== id);
-        } else {
-          await apiRequest(`/api/admin/challenges?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
-        }
+        await apiRequest(`/api/admin/challenges?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
         showToast({ title: 'DELETED', message: id, severity: 'warning' });
         await refreshAll();
       } catch (err) {
@@ -528,11 +428,7 @@ function renderAnnouncementsAdmin() {
   el.querySelectorAll('[data-del-ann]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const id = btn.dataset.delAnn;
-      if (demoActive) {
-        demoState.announcements = demoState.announcements.filter((x) => x.id !== id);
-      } else {
-        await apiRequest(`/api/admin/announcements?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
-      }
+      await apiRequest(`/api/admin/announcements?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
       await refreshAll();
     });
   });
@@ -589,45 +485,24 @@ function renderIntel() {
 }
 
 async function refreshAll() {
-  if (demoActive) {
-    document.getElementById('admin-identity').textContent = 'PREVIEW ADMIN · president@ddc.cbit.ac.in';
-    state.event = demoState.event;
-    state.lastSyncMs = Date.now();
-    state.teams = demoState.teams;
-    state.challenges = demoState.challenges;
-    state.announcements = demoState.announcements;
-    state.analytics = {
-      metrics: {
-        activeTeams: demoState.teams.filter((t) => !t.banned).length,
-        bannedTeams: demoState.teams.filter((t) => t.banned).length,
-        activeChallenges: demoState.challenges.length,
-        totalSolves: demoState.teams.reduce((s, t) => s + t.solveCount, 0),
-        accuracyPct: 67,
-      },
-      alerts: [],
-      submissions: demoState.submissions,
-      auditLogs: demoState.auditLogs,
-    };
-  } else {
-    const [evRes, teamsRes, chalRes, annRes, anaRes] = await Promise.all([
-      apiRequest('/api/admin/event'),
-      apiRequest('/api/admin/teams'),
-      apiRequest('/api/admin/challenges'),
-      apiRequest('/api/admin/announcements'),
-      apiRequest('/api/admin/analytics'),
-    ]);
-    state.event = evRes.event;
-    state.lastSyncMs = Date.now();
-    state.teams = teamsRes.teams || [];
-    state.teamSummary = teamsRes.summary || {};
-    state.challenges = chalRes.challenges || [];
-    state.announcements = annRes.announcements || [];
-    state.analytics = anaRes;
+  const [evRes, teamsRes, chalRes, annRes, anaRes] = await Promise.all([
+    apiRequest('/api/admin/event'),
+    apiRequest('/api/admin/teams'),
+    apiRequest('/api/admin/challenges'),
+    apiRequest('/api/admin/announcements'),
+    apiRequest('/api/admin/analytics'),
+  ]);
+  state.event = evRes.event;
+  state.lastSyncMs = Date.now();
+  state.teams = teamsRes.teams || [];
+  state.teamSummary = teamsRes.summary || {};
+  state.challenges = chalRes.challenges || [];
+  state.announcements = annRes.announcements || [];
+  state.analytics = anaRes;
 
-    const sumEl = document.getElementById('sync-reg-summary');
-    if (sumEl && state.teamSummary.ctfRegistrationsTotal !== undefined) {
-      sumEl.textContent = `Shared registrations (track="ctf"): ${state.teamSummary.ctfRegistrationsTotal} total · ${state.teamSummary.unsyncedRegistrations} ready to sync.`;
-    }
+  const sumEl = document.getElementById('sync-reg-summary');
+  if (sumEl && state.teamSummary.ctfRegistrationsTotal !== undefined) {
+    sumEl.textContent = `Shared registrations (track="ctf"): ${state.teamSummary.ctfRegistrationsTotal} total · ${state.teamSummary.unsyncedRegistrations} ready to sync.`;
   }
 
   // Hydrate event controls
@@ -661,14 +536,12 @@ setInterval(() => {
 }, 500);
 
 async function boot() {
-  if (!demoActive) {
-    const user = await waitForAuthUser();
-    if (!user) {
-      window.location.href = '/login.html';
-      return;
-    }
-    document.getElementById('admin-identity').textContent = `ADMIN: ${user.email}`;
+  const user = await waitForAuthUser();
+  if (!user) {
+    window.location.href = '/login.html';
+    return;
   }
+  document.getElementById('admin-identity').textContent = `ADMIN: ${user.email}`;
   try {
     await refreshAll();
     setInterval(() => refreshAll().catch(() => {}), 20000);

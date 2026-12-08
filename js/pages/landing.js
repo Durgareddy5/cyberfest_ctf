@@ -106,11 +106,6 @@ async function fetchStatus() {
     const data = await res.json();
     if (!data.ok) return;
 
-    if (!data.configured) {
-      const banner = document.getElementById('cf-config-banner');
-      if (banner) banner.style.display = 'flex';
-    }
-
     serverEvent = data.event;
     lastSyncMs = Date.now();
 
@@ -141,8 +136,8 @@ async function fetchStatus() {
 
     const teamsEl = document.getElementById('hud-teams-count');
     const solvesEl = document.getElementById('hud-solves-count');
-    if (teamsEl) teamsEl.textContent = data.configured ? String(data.stats?.teamsCount ?? 0) : 'SYNC READY';
-    if (solvesEl) solvesEl.textContent = data.configured ? String(data.stats?.totalSolves ?? 0) : '20 SLOTS';
+    if (teamsEl) teamsEl.textContent = String(data.stats?.teamsCount ?? 0);
+    if (solvesEl) solvesEl.textContent = String(data.stats?.totalSolves ?? 0);
   } catch {
     // Keep last state silently
   }

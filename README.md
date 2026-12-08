@@ -21,10 +21,3 @@ Official offline national-level Capture The Flag platform for **CyberFest 2027**
    npm run dev
    ```
 5. Deploy to **Vercel** and add the exact same environment variables from `.env.example` in Vercel Project Settings.
-
-## Interactive Preview (Before Adding `.env`)
-Before plugging in Firebase credentials, you can visually inspect every page and interaction locally using `?demo=1`:
-- Landing: `http://localhost:3000/`
-- Arena (Grid ↔ Node Graph, Hints, First Blood): `http://localhost:3000/arena.html?demo=1`
-- Live Scoreboard + Projector Mode: `http://localhost:3000/scoreboard.html?demo=1` (`&projector=1`)
-- Admin War Room: `http://localhost:3000/admin.html?demo=1`
