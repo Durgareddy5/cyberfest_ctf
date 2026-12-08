@@ -198,7 +198,7 @@ const MIME_TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-const BLOCKED_PREFIXES = ['/lib/', '/tools/', '/node_modules/', '/.git/', '/.env'];
+const BLOCKED_PREFIXES = ['/lib/', '/tools/', '/challenges/', '/node_modules/', '/.git/', '/.env'];
 const BLOCKED_FILES = new Set([
   '/package.json',
   '/package-lock.json',

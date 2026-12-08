@@ -1,0 +1,9 @@
+challenges/
+tools/
+.env
+.env.local
+.env.example
+firebase.json
+firestore.rules
+firestore.indexes.json
+*.log
