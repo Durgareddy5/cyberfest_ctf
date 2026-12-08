@@ -115,10 +115,13 @@ export async function POST(request) {
     const difficulty = String(body.difficulty || 'hard').trim().toLowerCase();
     const flag = String(body.flag || '').trim();
 
+    const flagMode = body.flagMode === 'dynamic_team' ? 'dynamic_team' : 'static';
+    const flagBodyPrefix = String(body.flagBodyPrefix || '').trim();
+
     if (!title) return errorResponse('Challenge title is required.', 400, 'MISSING_TITLE');
     if (!DOMAIN_MAP[domain]) return errorResponse(`Invalid domain: ${domain}`, 400, 'INVALID_DOMAIN');
     if (!DIFFICULTIES[difficulty]) return errorResponse(`Invalid difficulty: ${difficulty}`, 400, 'INVALID_DIFFICULTY');
-    if (!validateFlagFormat(flag)) {
+    if (flagMode === 'static' && !validateFlagFormat(flag)) {
       return errorResponse('Flag is required and must match DDC{...}.', 400, 'INVALID_FLAG_FORMAT');
     }
 
@@ -165,13 +168,23 @@ export async function POST(request) {
       updatedAt: FieldValue.serverTimestamp(),
     };
 
-    const secretDoc = {
-      flagHash: hashFlag(flag, caseInsensitive),
-      caseInsensitive,
-      hintsContent,
-      updatedBy: admin.email,
-      updatedAt: FieldValue.serverTimestamp(),
-    };
+    const secretDoc =
+      flagMode === 'dynamic_team'
+        ? {
+            flagMode: 'dynamic_team',
+            flagBodyPrefix: flagBodyPrefix || slug.replace(/-/g, '_'),
+            hintsContent,
+            updatedBy: admin.email,
+            updatedAt: FieldValue.serverTimestamp(),
+          }
+        : {
+            flagMode: 'static',
+            flagHash: hashFlag(flag, caseInsensitive),
+            caseInsensitive,
+            hintsContent,
+            updatedBy: admin.email,
+            updatedAt: FieldValue.serverTimestamp(),
+          };
 
     await Promise.all([
       db.collection('ctfChallenges').doc(slug).set(publicDoc),

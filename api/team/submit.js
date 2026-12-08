@@ -7,6 +7,8 @@ import {
   validateFlagFormat,
   hashFlag,
   verifyFlagHash,
+  verifyDynamicTeamFlag,
+  detectStolenTeamFlag,
 } from '../../lib/scoring.js';
 import { checkSubmissionRateLimit } from '../../lib/rate-limit.js';
 import { json, errorResponse, readJsonBody, getClientIp, handleOptions } from '../../lib/http.js';
@@ -68,15 +70,34 @@ export async function POST(request) {
     if (!chalSnap.exists || !chalSnap.data().isActive) {
       return errorResponse('Challenge not found or inactive.', 404, 'CHALLENGE_NOT_FOUND');
     }
-    if (!secretSnap.exists || !secretSnap.data().flagHash) {
+    if (!secretSnap.exists) {
       return errorResponse('Challenge flag validator is not configured yet.', 503, 'FLAG_NOT_CONFIGURED');
     }
 
     const secret = secretSnap.data();
-    const isCorrect = verifyFlagHash(submittedFlag, secret.flagHash, Boolean(secret.caseInsensitive));
-    const submittedHash = hashFlag(submittedFlag, Boolean(secret.caseInsensitive));
+    const flagMode = secret.flagMode === 'dynamic_team' ? 'dynamic_team' : 'static';
+    let isCorrect = false;
+    let stolenFrom = null;
 
-    // 4. Audit log EVERY submission attempt (anti-cheat & flag-sharing forensics)
+    if (flagMode === 'dynamic_team') {
+      const bodyPrefix = secret.flagBodyPrefix || challengeId;
+      isCorrect = verifyDynamicTeamFlag(submittedFlag, challengeId, team.id, bodyPrefix);
+      if (!isCorrect) {
+        const allTeamsSnap = await db.collection('teams').get();
+        const allTeams = allTeamsSnap.docs.map((d) => ({ id: d.id, name: d.data().name || d.id }));
+        stolenFrom = detectStolenTeamFlag(submittedFlag, challengeId, team.id, bodyPrefix, allTeams);
+      }
+    } else {
+      if (!secret.flagHash) {
+        return errorResponse('Challenge flag validator is not configured yet.', 503, 'FLAG_NOT_CONFIGURED');
+      }
+      isCorrect = verifyFlagHash(submittedFlag, secret.flagHash, Boolean(secret.caseInsensitive));
+    }
+
+    const submittedHash = hashFlag(submittedFlag, Boolean(secret.caseInsensitive));
+    const clientIp = getClientIp(request);
+
+    // 4. Audit log EVERY submission attempt (anti-cheat & forensics)
     await db.collection('ctfSubmissions').add({
       teamId: team.id,
       teamName: team.name,
@@ -87,9 +108,28 @@ export async function POST(request) {
       playerName: user.name,
       submittedHash,
       isCorrect,
-      ip: getClientIp(request),
+      flagTheftDetected: Boolean(stolenFrom),
+      ip: clientIp,
       createdAt: FieldValue.serverTimestamp(),
     });
+
+    // 4b. If another team's unique dynamic flag was submitted, record a CRITICAL FLAG_THEFT alert silently
+    if (stolenFrom) {
+      await db.collection('ctfAntiCheatAlerts').add({
+        type: 'FLAG_THEFT',
+        severity: 'critical',
+        challengeId,
+        challengeTitle: chalSnap.data().title || challengeId,
+        suspectTeamId: team.id,
+        suspectTeamName: team.name,
+        suspectEmail: user.email,
+        victimTeamId: stolenFrom.victimTeamId,
+        victimTeamName: stolenFrom.victimTeamName,
+        ip: clientIp,
+        message: `CRITICAL FLAG THEFT: "${team.name}" (${user.email}) submitted "${stolenFrom.victimTeamName}"'s unique dynamic flag on "${chalSnap.data().title || challengeId}"!`,
+        createdAt: FieldValue.serverTimestamp(),
+      });
+    }
 
     if (!isCorrect) {
       return json(
