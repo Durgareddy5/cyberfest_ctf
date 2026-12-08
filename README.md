@@ -18,6 +18,6 @@ Official offline national-level Capture The Flag platform for **CyberFest 2027**
 3. Merge the `ctf*` blocks from `firestore.rules` into your existing `cyberfest.in` Firestore rules, and deploy `firestore.indexes.json` so `ctfSecrets` is strictly server-only (`allow read, write: if false`).
 4. Run locally (mirrors Vercel static + Web `Request`/`Response` `api/` handlers):
    ```bash
-   npm run dev
+   node tools/serve.mjs
    ```
 5. Deploy to **Vercel** and add the exact same environment variables from `.env.example` in Vercel Project Settings.

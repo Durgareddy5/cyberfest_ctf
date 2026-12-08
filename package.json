@@ -8,8 +8,8 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "dev": "node dev-server.mjs",
-    "start": "node dev-server.mjs"
+    "dev": "node tools/serve.mjs",
+    "start": "node tools/serve.mjs"
   },
   "dependencies": {
     "firebase-admin": "^13.0.2"

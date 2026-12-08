@@ -1,6 +1,6 @@
 /**
  * Local development server mirroring Vercel static hosting + Web Request/Response `api/` handlers.
- * Usage: node dev-server.mjs
+ * Usage: node tools/serve.mjs
  */
 import http from 'node:http';
 import fs from 'node:fs/promises';
@@ -10,8 +10,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
 
-// Load .env file if present (zero-dependency)
+// Load .env.local / .env from project root if present (zero-dependency)
 function loadEnvFile(filePath) {
   if (!fsSync.existsSync(filePath)) return;
   const raw = fsSync.readFileSync(filePath, 'utf8');
@@ -34,8 +35,8 @@ function loadEnvFile(filePath) {
   }
 }
 
-loadEnvFile(path.join(__dirname, '.env.local'));
-loadEnvFile(path.join(__dirname, '.env'));
+loadEnvFile(path.join(ROOT_DIR, '.env.local'));
+loadEnvFile(path.join(ROOT_DIR, '.env'));
 
 const PORT = Number(process.env.PORT || 3000);
 
@@ -55,9 +56,8 @@ const MIME_TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-const BLOCKED_PREFIXES = ['/lib/', '/node_modules/', '/.git/', '/.env'];
+const BLOCKED_PREFIXES = ['/lib/', '/tools/', '/node_modules/', '/.git/', '/.env'];
 const BLOCKED_FILES = new Set([
-  '/dev-server.mjs',
   '/package.json',
   '/package-lock.json',
   '/firestore.rules',
@@ -83,9 +83,9 @@ async function handleApi(req, res, urlObj) {
     return;
   }
 
-  const candidateFile = path.join(__dirname, 'api', `${relPath}.js`);
-  const resolved = path.resolve(candidateFile);
-  if (!resolved.startsWith(path.join(__dirname, 'api'))) {
+  const apiRoot = path.join(ROOT_DIR, 'api');
+  const resolved = path.resolve(apiRoot, `${relPath}.js`);
+  if (!resolved.startsWith(apiRoot)) {
     res.writeHead(403, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Forbidden' }));
     return;
@@ -100,7 +100,6 @@ async function handleApi(req, res, urlObj) {
   }
 
   try {
-    // Cache-bust import in local dev for instant edits
     const modUrl = `${pathToFileURL(resolved).href}?t=${Date.now()}`;
     const mod = await import(modUrl);
     const method = (req.method || 'GET').toUpperCase();
@@ -170,7 +169,7 @@ async function handleStatic(req, res, urlObj) {
     return;
   }
 
-  let target = path.join(__dirname, pathname);
+  let target = path.join(ROOT_DIR, pathname);
   try {
     const stat = await fs.stat(target);
     if (stat.isDirectory()) {
@@ -221,7 +220,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`\n  ⚡ CyberFest 2027 CTF Dev Server running at http://localhost:${PORT}`);
+  console.log(`\n  ⚡ CyberFest 2027 CTF Server running at http://localhost:${PORT}`);
   console.log(`     Firebase Admin Configured: ${Boolean(process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY)}`);
   console.log(`     Firebase Web Configured:   ${Boolean(process.env.FIREBASE_WEB_API_KEY && process.env.FIREBASE_WEB_PROJECT_ID)}\n`);
 });
