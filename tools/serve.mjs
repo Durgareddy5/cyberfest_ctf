@@ -1,15 +1,3 @@
-/**
- * Local dev server mirroring cyberfest.in + Vercel static hosting & Web Request/Response `api/`.
- *
- * Same command for everyone (`npm run dev`, `npm start`, or `node tools/serve.mjs [port]`):
- *  - Maintainers WITH live Firebase credentials in `.env` / `.env.local`:
- *      -> Automatically connects directly to LIVE Cloud Firebase!
- *         (Pass `--emulators` if you explicitly want local emulators instead.)
- *  - Contributors WITHOUT `.env` credentials:
- *      -> Automatically starts/connects to local Firebase Emulators
- *         (project: demo-cyberfest-2027, Firestore: 127.0.0.1:8180, Auth: 127.0.0.1:9199, UI: 127.0.0.1:4407),
- *         auto-seeds realistic test teams/registrations/challenges, and runs 100% locally.
- */
 import http from 'node:http';
 import net from 'node:net';
 import fs from 'node:fs/promises';
@@ -373,15 +361,8 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`\n  ⚡ CyberFest 2027 CTF Server -> http://localhost:${PORT}`);
-  if (emulatorModeActive) {
-    console.log(`     Mode: LOCAL FIREBASE EMULATORS (project: ${EMU_PROJECT} · live cloud untouched)`);
-    console.log(`     Firestore Emulator: http://${EMU_HOST}:${FIRESTORE_PORT}`);
-    console.log(`     Auth Emulator:      http://${EMU_HOST}:${AUTH_PORT}`);
-    console.log(`     Emulator UI:        http://${EMU_HOST}:${UI_PORT}`);
-    console.log(`     Local Admin Email:  ${process.env.ADMIN_EMAILS.split(',')[0]}\n`);
-  } else {
-    console.log(`     Mode: LIVE CLOUD FIREBASE (${process.env.FIREBASE_PROJECT_ID || 'from service account'})\n`);
-  }
+server.listen(PORT, () => {
+  console.log(`\n  ⚡ CyberFest 2027 CTF Server running at http://localhost:${PORT}`);
+  console.log(`     Firebase Admin Configured: ${Boolean(process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY)}`);
+  console.log(`     Firebase Web Configured:   ${Boolean(process.env.FIREBASE_WEB_API_KEY && process.env.FIREBASE_WEB_PROJECT_ID)}\n`);
 });
