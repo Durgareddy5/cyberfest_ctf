@@ -18,6 +18,23 @@ Official offline national-level Capture The Flag platform for **CyberFest 2027**
 3. Merge the `ctf*` blocks from `firestore.rules` into your existing `cyberfest.in` Firestore rules, and deploy `firestore.indexes.json` so `ctfSecrets` is strictly server-only (`allow read, write: if false`).
 4. Run locally (mirrors Vercel static + Web `Request`/`Response` `api/` handlers):
    ```bash
-   npm run dev
+   node tools/serve.mjs
    ```
 5. Deploy to **Vercel** and add the exact same environment variables from `.env.example` in Vercel Project Settings.
+
+## Running Locally (Exact `cyberfest.in` Setup)
+Run any of:
+```bash
+npm run dev
+# or
+npm start
+# or
+node tools/serve.mjs
+```
+
+- **Contributors WITHOUT `.env` credentials:** Automatically launches local **Firebase Emulators** (`project: demo-cyberfest-2027`, Firestore `127.0.0.1:8180`, Auth `127.0.0.1:9199`, Emulator UI `127.0.0.1:4407`), auto-seeds sample teams/registrations/challenges (`admin@cbit.ac.in`, `player1@cbit.ac.in`, `player2@iitb.ac.in`), and routes all reads & writes locally.
+- **Maintainers WITH `.env` / `.env.local` credentials:** Automatically connects directly to your **live Cloud Firebase** project. *(Run `node tools/serve.mjs --emulators` if you have `.env` and still want local emulators.)*
+- **Automated Tests & Deploy Check:**
+  - `npm run emulator` — starts standalone emulators (`demo-cyberfest-2027`, ports `8180`/`9199`)
+  - `npm run test:api` — runs end-to-end API tests against local emulators
+  - `npm run check:deploy` — verifies all `api/` routes under Vercel's `--no-experimental-require-module` flag
