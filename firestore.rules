@@ -1,67 +1,19 @@
 rules_version = '2';
 
 // ==============================================================================
-// CyberFest 2027 CTF — Firestore Security Rules Snippet
+// CyberFest 2027 CTF — Locked-Down Firestore Rules (Maximum Security)
 //
-// IMPORTANT: Since this shares the same Cloud Firestore database as cyberfest.in,
-// MERGE the `ctf*` match blocks below into your existing cyberfest.in ruleset
-// rather than blindly replacing your existing rules for registrations/payments!
-//
-// Architecture note:
-// ALL CTF reads & writes (challenges, flags, hints, solves, scores, admin ops)
-// go through our authenticated Vercel Node.js `api/` endpoints using Firebase
-// Admin SDK. Therefore, client SDK access to sensitive CTF collections is locked
-// down completely (`allow read, write: if false`) so players cannot bypass
-// event timers, read un-unlocked hints, or inspect flags via Firestore SDK.
+// Because BOTH cyberfest.in and this CTF platform perform all Firestore reads
+// and writes strictly server-side via Firebase Admin SDK (Vercel `api/`),
+// keeping the global deny-all rule blocks every direct client SDK query
+// (protecting `ctfSecrets`, flags, hints, submissions, and registrations)
+// while allowing your authenticated backend full access.
 // ==============================================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // --- Strictly Server-Only CTF Collections (Admin SDK Only) ---
-    match /ctfSecrets/{challengeId} {
+    match /{document=**} {
       allow read, write: if false;
     }
-
-    match /ctfChallenges/{challengeId} {
-      allow read, write: if false;
-    }
-
-    match /ctfSolves/{solveId} {
-      allow read, write: if false;
-    }
-
-    match /ctfHintUnlocks/{unlockId} {
-      allow read, write: if false;
-    }
-
-    match /ctfSubmissions/{submissionId} {
-      allow read, write: if false;
-    }
-
-    match /ctfAuditLogs/{logId} {
-      allow read, write: if false;
-    }
-
-    // --- Public Read-Only CTF Telemetry (Writes Server-Only) ---
-    match /ctfConfig/{docId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    match /ctfAnnouncements/{announcementId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    // --- Shared Scoreboard Projection (Writes Server-Only) ---
-    match /scoreboard/{teamId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    // Keep your existing cyberfest.in rules for:
-    // registrations, teamMembers, teams, drafts, paymentReferences,
-    // paymentScreenshots, psActivity, psAllocations, psThemes, publicConfig
   }
 }
