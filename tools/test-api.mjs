@@ -18,14 +18,14 @@ for (const k of ['FIREBASE_SERVICE_ACCOUNT', 'FIREBASE_SERVICE_ACCOUNT_FILE', 'F
 const sha256 = (v) => createHash('sha256').update(v.trim().toLowerCase()).digest('hex');
 
 const { getAdminAuth, getDb } = await import('../lib/firebase-admin.js');
-const teamMe = await import('../api/team/me.js');
-const teamChallenges = await import('../api/team/challenges.js');
-const teamSubmit = await import('../api/team/submit.js');
-const teamHint = await import('../api/team/hint.js');
+const teamMe = await import('../lib/handlers/team/me.js');
+const teamChallenges = await import('../lib/handlers/team/challenges.js');
+const teamSubmit = await import('../lib/handlers/team/submit.js');
+const teamHint = await import('../lib/handlers/team/hint.js');
 const scoreboardApi = await import('../api/scoreboard.js');
-const adminEvent = await import('../api/admin/event.js');
-const adminTeams = await import('../api/admin/teams.js');
-const adminChallenges = await import('../api/admin/challenges.js');
+const adminEvent = await import('../lib/handlers/admin/event.js');
+const adminTeams = await import('../lib/handlers/admin/teams.js');
+const adminChallenges = await import('../lib/handlers/admin/challenges.js');
 
 const auth = getAdminAuth();
 const db = getDb();

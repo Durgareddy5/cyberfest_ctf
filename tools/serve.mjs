@@ -231,16 +231,38 @@ async function handleApi(req, res, urlObj) {
   }
 
   const apiRoot = path.join(ROOT_DIR, 'api');
-  const resolved = path.resolve(apiRoot, `${relPath}.js`);
+  let resolved = path.resolve(apiRoot, `${relPath}.js`);
   if (!resolved.startsWith(apiRoot)) {
     res.writeHead(403, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Forbidden' }));
     return;
   }
 
+  let exists = true;
   try {
     await fs.access(resolved);
   } catch {
+    exists = false;
+  }
+
+  // Fallback to Vercel dynamic route segment (e.g. api/challenges/[slug].js, api/team/[route].js)
+  if (!exists) {
+    const parentDir = path.dirname(resolved);
+    if (parentDir.startsWith(apiRoot)) {
+      try {
+        const entries = await fs.readdir(parentDir);
+        const dyn = entries.find((f) => /^\[[^\]]+\]\.js$/.test(f));
+        if (dyn) {
+          resolved = path.join(parentDir, dyn);
+          exists = true;
+        }
+      } catch {
+        // parentDir does not exist
+      }
+    }
+  }
+
+  if (!exists) {
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: `API endpoint ${cleanPath} not found` }));
     return;

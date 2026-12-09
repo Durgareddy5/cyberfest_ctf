@@ -5,7 +5,7 @@
   "type": "module",
   "description": "CyberFest 2027 National-Level CTF Platform — Digital Defence Club, CBIT Hyderabad",
   "engines": {
-    "node": ">=20.0.0"
+    "node": "24.x"
   },
   "scripts": {
     "start": "node tools/serve.mjs",
@@ -18,8 +18,5 @@
   },
   "dependencies": {
     "firebase-admin": "^13.0.2"
-  },
-  "devDependencies": {
-    "firebase-tools": "^15.38.1"
   }
 }
