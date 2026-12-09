@@ -148,7 +148,7 @@ function getFilteredChallenges() {
 function renderHud() {
   const team = state.me?.team;
   const user = state.me?.user;
-  document.getElementById('hud-team-name').textContent = team ? team.name : state.me?.isAdmin ? 'ADMIN PREVIEW' : 'Unbound';
+  document.getElementById('hud-team-name').textContent = team ? team.name : 'Unbound';
   document.getElementById('hud-operator-meta').textContent = user
     ? `${user.name} (${user.email})${team?.institution ? ` · ${team.institution}` : ''}`
     : '';
@@ -229,7 +229,7 @@ function renderChallenges() {
           </div>
           <div class="chal-foot">
             <span>${c.solveCount} ${c.solveCount === 1 ? 'SOLVE' : 'SOLVES'}</span>
-            <span>${c.hints?.length || 0} HINTS · OPEN →</span>
+            <span>ENTER MISSION →</span>
           </div>
         </article>
       `;
@@ -246,8 +246,16 @@ function renderChallenges() {
 function openChallenge(chalId) {
   const c = state.challenges.find((x) => x.id === chalId || x.slug === chalId);
   if (!c) return;
-  state.openChalId = c.id;
   soundFX.click();
+
+  // Launch full-screen challenge experience directly (no cramped side panel!)
+  if (c.connectionInfo && c.connectionInfo.startsWith('/c/')) {
+    window.location.href = c.connectionInfo;
+    return;
+  }
+
+  // Fallback drawer only for standalone static challenges without a /c/ full-screen route
+  state.openChalId = c.id;
 
   const dom = DOMAIN_MAP[c.domain] || { code: '00', name: c.domain };
   const diff = DIFFICULTY_META[c.difficulty] || DIFFICULTY_META.hard;
@@ -277,11 +285,23 @@ function openChallenge(chalId) {
   const connWrap = document.getElementById('drawer-conn-wrap');
   if (c.connectionInfo) {
     connWrap.style.display = 'block';
+    const isPortalRoute = c.connectionInfo.startsWith('/c/');
     document.getElementById('drawer-conn-text').textContent = c.connectionInfo;
-    document.getElementById('drawer-conn-copy').onclick = () => {
-      navigator.clipboard?.writeText(c.connectionInfo);
-      showToast({ title: 'COPIED', message: c.connectionInfo, severity: 'info', durationMs: 2200 });
-    };
+    const copyBtn = document.getElementById('drawer-conn-copy');
+    if (isPortalRoute) {
+      copyBtn.textContent = 'Launch Mission →';
+      copyBtn.className = 'cf-btn cf-btn-sm cf-ice-btn';
+      copyBtn.onclick = () => {
+        window.location.href = c.connectionInfo;
+      };
+    } else {
+      copyBtn.textContent = 'Copy';
+      copyBtn.className = 'cf-btn cf-btn-sm cf-ghost';
+      copyBtn.onclick = () => {
+        navigator.clipboard?.writeText(c.connectionInfo);
+        showToast({ title: 'COPIED', message: c.connectionInfo, severity: 'info', durationMs: 2200 });
+      };
+    }
   } else {
     connWrap.style.display = 'none';
   }

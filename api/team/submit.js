@@ -34,11 +34,11 @@ export async function POST(request) {
       return errorResponse('Invalid flag format. Flags must match DDC{...}.', 400, 'INVALID_FLAG_FORMAT');
     }
 
-    // 1. Authoritative server clock check
+    // 1. Authoritative server clock check (Admins can test in Player Room anytime)
     const cfgSnap = await db.collection('ctfConfig').doc('event').get();
     const eventConfig = normalizeEventConfig(cfgSnap.exists ? cfgSnap.data() : null);
     const event = computeEventClock(eventConfig);
-    if (!event.canPlay) {
+    if (!event.canPlay && !user.isAdmin) {
       return errorResponse(
         event.effectiveStatus === 'paused'
           ? 'Submissions are paused by CTF Administration.'
@@ -170,10 +170,12 @@ export async function POST(request) {
       const tData = freshTeam.data();
       const defaults = getChallengeTierDefaults(cData.difficulty, eventConfig);
 
+      const isAdminTestTeam = Boolean(tData.isAdminTeam);
       const basePoints = Number(cData.basePoints ?? defaults.basePoints);
       const firstBloodBonus = Number(cData.firstBloodBonus ?? defaults.firstBloodBonus);
       const prevSolveCount = Number(cData.solveCount || 0);
-      const isFirstBlood = prevSolveCount === 0 && !cData.firstBloodTeamId;
+      // Admin play-test teams never steal First Blood or inflate public student solve counts!
+      const isFirstBlood = !isAdminTestTeam && prevSolveCount === 0 && !cData.firstBloodTeamId;
       const awardedBonus = isFirstBlood ? firstBloodBonus : 0;
       const awardedPoints = basePoints + awardedBonus;
 
@@ -195,18 +197,21 @@ export async function POST(request) {
         firstBloodBonus: awardedBonus,
         awardedPoints,
         isFirstBlood,
+        isAdminTeam: isAdminTestTeam,
         solvedAt: nowServerTs,
       });
 
-      const chalUpdate = {
-        solveCount: prevSolveCount + 1,
-      };
-      if (isFirstBlood) {
-        chalUpdate.firstBloodTeamId = team.id;
-        chalUpdate.firstBloodTeamName = tData.name || team.name;
-        chalUpdate.firstBloodAt = nowServerTs;
+      if (!isAdminTestTeam) {
+        const chalUpdate = {
+          solveCount: prevSolveCount + 1,
+        };
+        if (isFirstBlood) {
+          chalUpdate.firstBloodTeamId = team.id;
+          chalUpdate.firstBloodTeamName = tData.name || team.name;
+          chalUpdate.firstBloodAt = nowServerTs;
+        }
+        tx.update(chalRef, chalUpdate);
       }
-      tx.update(chalRef, chalUpdate);
 
       tx.update(teamRef, {
         score: newScore,
@@ -214,16 +219,18 @@ export async function POST(request) {
         lastSolveAt: nowServerTs,
       });
 
-      tx.set(
-        scoreboardRef,
-        {
-          name: tData.name || team.name,
-          score: newScore,
-          solveCount: newSolveCount,
-          lastSolveAt: nowServerTs,
-        },
-        { merge: true }
-      );
+      if (!isAdminTestTeam) {
+        tx.set(
+          scoreboardRef,
+          {
+            name: tData.name || team.name,
+            score: newScore,
+            solveCount: newSolveCount,
+            lastSolveAt: nowServerTs,
+          },
+          { merge: true }
+        );
+      }
 
       return {
         alreadySolved: false,

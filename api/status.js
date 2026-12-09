@@ -38,7 +38,7 @@ export async function GET() {
     let totalSolves = 0;
     for (const doc of teamsSnap.docs) {
       const d = doc.data();
-      if (!d.banned) {
+      if (!d.banned && !d.isAdminTeam) {
         teamsCount += 1;
         totalSolves += Number(d.solveCount || 0);
       }

@@ -339,7 +339,7 @@ async function handleStatic(req, res, urlObj) {
     const content = await fs.readFile(target);
     res.writeHead(200, {
       'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-      'Cache-Control': 'no-cache',
+      'Cache-Control': 'no-store',
     });
     res.end(content);
   } catch {

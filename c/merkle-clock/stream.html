@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Merkle Clock · Raw Telemetry Stream · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/merkle-clock/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">MERKLE CLOCK · STREAM</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="mission-fullscreen">
+      <section class="cf-panel cf-panel-corners mission-stage-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="mission-node-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-ice">CRYPTO · HARD</span>
+              <span class="cf-pill">MERKLE CLOCK</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Raw Telemetry Stream</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // STREAM</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          Download <code>telemetry_dump.bin</code> (~1.15 MB of unaligned noise, decoys, and 16 embedded 72-byte frames). Scan for your discovered magic header (<code>R3</code>), keep only the 12 frames passing your custom CRC-32 (<code>R2</code>) over bytes <code>[0..67]</code>, unmask <code>frameId</code> (<code>0..11</code>) at bytes <code>[6..7]</code> with <code>R5</code>, and de-whiten each 56-byte payload <code>[8..63]</code> using the Galois LFSR (tap <code>R1</code>) seeded per frame by <code>(r0 XOR (frameId * 0x0101))</code>.
+        </p>
+        <div class="font-mono" style="margin-top:10px;font-size:0.78rem;color:var(--amber)">
+          ▸ Each de-whitened 56-byte payload holds 6 UInt64BE coefficients + 1 UInt64BE RHS (b). Submit SHA256(b0:b1:...:b11) in decimal sorted by frameId 0..11.
+        </div>
+
+        <div class="mission-workspace">
+          <button type="button" id="btn-dl-bin" class="cf-btn cf-ice-btn">⬇ Download telemetry_dump.bin (~1.15 MB)</button>
+        </div>
+
+        <form id="stream-verify-form" style="margin-top:22px;display:flex;flex-direction:column;gap:10px">
+          <label class="cf-label" for="stream-answer">Verify Extraction SHA-256 Proof</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input type="text" id="stream-answer" class="cf-input mono" placeholder="64 lowercase hex chars" style="flex:1;min-width:220px" autocomplete="off" required />
+            <button type="submit" id="stream-verify-btn" class="cf-btn cf-ice-btn">Verify Stream</button>
+          </div>
+        </form>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="next-gateway-mount"></div>
+      </section>
+
+      <aside class="mission-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/merkle-clock/stream.js"></script>
+</body>
+</html>

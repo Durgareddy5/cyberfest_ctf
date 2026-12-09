@@ -98,6 +98,8 @@ export async function GET(request) {
             return {
               id: hintId,
               order: Number(h.order ?? i + 1),
+              stage: h.stage !== undefined ? h.stage : null,
+              node: h.node || null,
               label: h.label || `Hint ${i + 1}`,
               cost: Number(h.cost || 0),
               unlocked: Boolean(unlock),

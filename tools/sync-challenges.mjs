@@ -120,6 +120,8 @@ for (const { dir, manifest } of items) {
     publicHints.push({
       id,
       order: Number(h.order ?? idx + 1),
+      stage: h.stage !== undefined ? Number(h.stage) : null,
+      node: h.node ? String(h.node) : null,
       label: String(h.label || `Hint ${idx + 1}`),
       cost: Math.max(0, Number(h.cost || 0)),
     });

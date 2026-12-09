@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Merkle Clock · Optical Phase Lattice · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/merkle-clock/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">MERKLE CLOCK · LATTICE</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="mission-fullscreen">
+      <section class="cf-panel cf-panel-corners mission-stage-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="mission-node-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-ice">CRYPTO · HARD</span>
+              <span class="cf-pill">MERKLE CLOCK</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Optical Phase Lattice</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // LATTICE</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          A scrambled 3D projection cloud hides a 6-character hexadecimal calibration glyph. Manually tune Azimuth, Elevation, and Depth-Focus until the scattered points collapse into a crisp readable glyph, then verify it below.
+        </p>
+        <div class="font-mono" style="margin-top:10px;font-size:0.78rem;color:var(--amber)">
+          ▸ Retain the verified 6-character calibration glyph.
+        </div>
+
+        <div class="mission-workspace">
+          <canvas id="optical-canvas"></canvas>
+          <div class="vernier-grid">
+            <div class="vernier-ctrl">
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.74rem">
+                <span>AZIMUTH θ</span><strong class="ice" id="val-az">0°</strong>
+              </div>
+              <input type="range" id="sl-az" min="0" max="359" value="0" step="1" />
+            </div>
+            <div class="vernier-ctrl">
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.74rem">
+                <span>ELEVATION φ</span><strong class="ice" id="val-el">0°</strong>
+              </div>
+              <input type="range" id="sl-el" min="-45" max="45" value="0" step="1" />
+            </div>
+            <div class="vernier-ctrl">
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.74rem">
+                <span>DEPTH-FOCUS κ</span><strong class="ice" id="val-fo">50%</strong>
+              </div>
+              <input type="range" id="sl-fo" min="0" max="100" value="50" step="1" />
+            </div>
+          </div>
+        </div>
+
+        <form id="lattice-verify-form" style="margin-top:22px;display:flex;flex-direction:column;gap:10px">
+          <label class="cf-label" for="lattice-answer">Verify 6-Character Hex Glyph</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input type="text" id="lattice-answer" class="cf-input mono" placeholder="e.g. A7F3C2" style="flex:1;min-width:220px" autocomplete="off" required />
+            <button type="submit" id="lattice-verify-btn" class="cf-btn cf-ice-btn">Verify Glyph</button>
+          </div>
+        </form>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="next-gateway-mount"></div>
+      </section>
+
+      <aside class="mission-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/merkle-clock/lattice.js"></script>
+</body>
+</html>

@@ -65,14 +65,11 @@ async function resolveSession(user) {
     }
 
     const actions = [];
-    if (me.team && !me.team.banned) {
-      actions.push(`<a href="/arena.html" class="cf-btn cf-ice-btn" style="flex:1">Enter CTF Arena →</a>`);
-    }
     if (me.isAdmin) {
-      actions.push(`<a href="/admin.html" class="cf-btn cf-solid" style="flex:1">Open Admin War Room →</a>`);
-      if (!me.team) {
-        actions.push(`<a href="/arena.html" class="cf-btn cf-ghost">Preview Arena</a>`);
-      }
+      actions.push(`<a href="/admin.html" class="cf-btn cf-solid" style="flex:1">Admin War Room →</a>`);
+      actions.push(`<a href="/arena.html" class="cf-btn cf-ice-btn" style="flex:1">Player Room →</a>`);
+    } else if (me.team && !me.team.banned) {
+      actions.push(`<a href="/arena.html" class="cf-btn cf-ice-btn" style="flex:1">Enter Player Room →</a>`);
     }
 
     sessionCard.innerHTML = `
