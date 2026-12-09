@@ -120,67 +120,6 @@
 }
 
 /* ==========================================================================
-   Original CyberFest Bird Emblem Custom Cursor (1:1 Native Speed, Zero Lag)
-   ========================================================================== */
-body.has-reticle,
-body.has-reticle a,
-body.has-reticle button,
-body.has-reticle [role='button'] {
-  cursor: none !important;
-}
-
-body.has-reticle input,
-body.has-reticle textarea,
-body.has-reticle select {
-  cursor: text !important;
-}
-
-.cf-bird-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 32px;
-  height: auto;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0;
-  will-change: transform;
-  transform-origin: center center;
-  filter: drop-shadow(0 0 6px rgba(134, 190, 206, 0.55));
-  transition: opacity 120ms ease, filter 140ms ease;
-}
-
-.cf-bird-cursor img {
-  display: block;
-  width: 100%;
-  height: auto;
-  transition: transform 140ms var(--ease-out);
-}
-
-.cf-bird-cursor.is-hover {
-  filter: drop-shadow(0 0 12px rgba(180, 226, 239, 0.95));
-}
-
-.cf-bird-cursor.is-hover img {
-  transform: scale(1.18);
-}
-
-.cf-bird-cursor.is-down img {
-  transform: scale(0.92);
-}
-
-.cf-click-ring {
-  position: fixed;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1.5px solid var(--ice);
-  pointer-events: none;
-  z-index: 9997;
-  animation: cfShockwave 0.45s var(--ease-out) forwards;
-}
-
-/* ==========================================================================
    First Blood Full-Viewport Overdrive Overlay
    ========================================================================== */
 .cf-fb-overlay {
