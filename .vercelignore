@@ -1,5 +1,5 @@
-challenges/
-tools/
+/challenges/
+/tools/
 .env
 .env.local
 .env.example
