@@ -1,7 +1,7 @@
 # Challenge 01 · Merkle Clock (6-Stage Hardened Architecture)
 
 - **Domain:** Cryptography / Protocol Engineering (`crypto`)
-- **Difficulty:** Hard (target ≥ 40–50 min)
+- **Difficulty:** Easy (target ≥ 40–50 min)
 - **Points:** `300 pts` (+`50` First Blood bonus)
 - **Route:** `/c/merkle-clock/1` → `/c/merkle-clock/6`
 - **Flag Mode:** `dynamic_team` (`DDC{merkle_clock_<12-hex-hmac>}`)

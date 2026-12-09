@@ -1,0 +1,74 @@
+{
+  "order": 9,
+  "slug": "dns-labyrinth",
+  "title": "DNS Labyrinth",
+  "domain": "network",
+  "difficulty": "easy",
+  "estimatedMinutes": 45,
+  "basePoints": 300,
+  "firstBloodBonus": 50,
+  "author": "DDC Core Networking Team · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "dns_labyrinth",
+  "isActive": true,
+  "tags": ["CIDR LPM", "RFC 1035 DNS", "TLS 1.3 Wire", "VLSM & EUI-64", "RFC 4034 DNSSEC"],
+  "connectionInfo": "/c/dns-labyrinth",
+  "distFiles": [],
+  "description": "A recursive resolver cluster drifted out of sync with its root trust anchor, scattering wire-level DNS, TLS 1.3, CIDR, and DNSSEC telemetry across the backbone. Classify the forwarding table, parse the raw binary protocol captures, validate the DNSSEC keyset, and seal the trust anchor.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "CIDR LPM — Bitwise Mask Comparison Hint",
+      "cost": 30,
+      "content": "Convert each IP and prefix to a 32-bit unsigned integer. A route /L matches iff (ip & mask) == (net & mask). When multiple routes match a probe IP, Longest Prefix Match always selects the one with the largest /L."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "wire",
+      "label": "RFC 1035 DNS — Pointer Compression & TxID Hint",
+      "cost": 30,
+      "content": "Each packet in dns_capture.bin is preceded by a uint16BE byte length. Inside the 12B DNS header: txid=[0..1], flags=[2..3] (QR is bit 15, RCODE is bits 0..3). Answer RR names use 0xC0 0x0C pointing back to QNAME at offset 12. Order valid TXT answers for your zoneApex by (txid ^ dnsTxMask) = 0..4."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "tls",
+      "label": "TLS 1.3 ClientHello — Extension Parsing Hint",
+      "cost": 40,
+      "content": "Each record begins with 5B header [0x16, 0x03, 0x01, len_hi, len_lo]. Inside ClientHello (hsType=0x01): skip 4B hsHdr + 2B version, read 32B clientRandom, skip sessionId, parse uint16BE cipher_suites list, skip compression, then walk [uint16BE extType, uint16BE extLen, data] for SNI (0x0000), supported_versions (0x002B), and key_share (0x0033)."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "subnet",
+      "label": "VLSM & EUI-64 — Allocation Order Hint",
+      "cost": 40,
+      "content": "Sort the 4 departments strictly largest host count first (Dept-A -> /24, Dept-B -> /25, Dept-C -> /26, Dept-D -> /28) and allocate contiguously starting from the /22 base network. For Modified EUI-64, split the 6 MAC bytes into 3+3, insert 0xFF 0xFE in the middle, and XOR byte 0 with 0x02."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "dnssec",
+      "label": "RFC 4034 DNSSEC — Wire Owner & KeyTag Hint",
+      "cost": 50,
+      "content": "RDATA = uint16BE(flags) || uint8(protocol) || uint8(algorithm) || base64decode(publicKeyBase64). KeyTag sums rdata[i]<<8 (even i) and rdata[i] (odd i), then adds (ac >> 16) & 0xFFFF and masks & 0xFFFF. DS SHA-256 hashes wire-encoded lowercase ownerName (e.g. \\x05z1234\\x04cf27\\x08internal\\x00) concatenated with RDATA."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "resolver",
+      "label": "Root Trust Anchor — Raw Key Digest Hint",
+      "cost": 50,
+      "content": "Pass the raw 32-byte binary SHA-256 digest of 'DNSLAB:zoneApex:dnsWireToken:clientRandomPrefix' as the HMAC-SHA256 key. Use lowercase hex without '0x' or colons for eui64Hex (16 hex), and plain decimal digits for keyTag."
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import { initLattice } from '../fx/lattice-canvas.js';
 import { initReticle } from '../fx/reticle.js';
 import { animateNumber, scrambleText } from '../fx/scramble.js';
 import { bindSoundToggleButton, soundFX } from '../fx/audio-synth.js';
-import { triggerFlagBurst, showToast, showFirstBloodOverlay, escapeHtml } from '../fx/celebrations.js';
+import { triggerFlagBurst, showToast, showFirstBloodOverlay, showConfirmDialog, escapeHtml } from '../fx/celebrations.js';
 import { initTerminal } from '../terminal.js';
 import { waitForAuthUser, signOutUser } from '../firebase-client.js';
 import { apiRequest } from '../api-client.js';
@@ -202,7 +202,7 @@ function renderChallenges() {
   gridEl.innerHTML = list
     .map((c) => {
       const dom = DOMAIN_MAP[c.domain] || { code: '00', short: c.domain.toUpperCase() };
-      const diff = DIFFICULTY_META[c.difficulty] || DIFFICULTY_META.hard;
+      const diff = DIFFICULTY_META[c.difficulty] || DIFFICULTY_META.easy;
       const isMyFb = c.solveMeta?.isFirstBlood;
       return `
         <article class="chal-card ${c.solved ? 'is-solved' : ''} ${isMyFb ? 'is-fb' : ''}" data-chal-id="${escapeHtml(c.id)}">
@@ -258,7 +258,7 @@ function openChallenge(chalId) {
   state.openChalId = c.id;
 
   const dom = DOMAIN_MAP[c.domain] || { code: '00', name: c.domain };
-  const diff = DIFFICULTY_META[c.difficulty] || DIFFICULTY_META.hard;
+  const diff = DIFFICULTY_META[c.difficulty] || DIFFICULTY_META.easy;
 
   document.getElementById('drawer-badges').innerHTML = `
     <span class="cf-pill cf-pill-ice">${dom.code} · ${dom.name}</span>
@@ -387,7 +387,18 @@ function openChallenge(chalId) {
 }
 
 async function handleHintUnlock(challengeId, hintId, cost) {
-  if (!confirm(`Unlock this hint for -${cost} pts? This deducts ${cost} pts from your team score immediately.`)) {
+  const confirmed = await showConfirmDialog({
+    eyebrow: 'TACTICAL INTEL UNLOCK',
+    badge: `-${cost} PTS`,
+    title: 'Unlock Challenge Hint?',
+    message: `Unlocking this hint immediately deducts ${cost} points from your team score and reveals it for your whole team.`,
+    detailLabel: 'SCORE PENALTY',
+    detailValue: `-${cost} PTS`,
+    confirmLabel: `Unlock Hint (-${cost} pts)`,
+    cancelLabel: 'Cancel',
+    tone: 'amber',
+  });
+  if (!confirmed) {
     return;
   }
 
@@ -595,7 +606,7 @@ class ArenaNodeGraph {
           x: cx + Math.cos(angle) * dist,
           y: cy + Math.sin(angle) * dist,
           phase: idx * 1.4 + hub.angle,
-          r: chal.difficulty === 'intense' ? 14 : chal.difficulty === 'very_hard' ? 12 : 10,
+          r: chal.difficulty === 'hard' ? 14 : chal.difficulty === 'medium' ? 12 : 10,
         });
       });
     });
@@ -678,9 +689,9 @@ class ArenaNodeGraph {
           ? '#E8C56B'
           : c.solved
           ? '#5CE1B8'
-          : c.difficulty === 'intense'
+          : c.difficulty === 'hard'
           ? '#FF5470'
-          : c.difficulty === 'very_hard'
+          : c.difficulty === 'medium'
           ? '#F0B45A'
           : '#86BECE';
 

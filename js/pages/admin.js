@@ -9,7 +9,7 @@ import {
 import { initLattice } from '../fx/lattice-canvas.js';
 import { initReticle } from '../fx/reticle.js';
 import { bindSoundToggleButton, soundFX } from '../fx/audio-synth.js';
-import { showToast, escapeHtml } from '../fx/celebrations.js';
+import { showToast, showConfirmDialog, showPromptDialog, escapeHtml } from '../fx/celebrations.js';
 import { waitForAuthUser, signOutUser } from '../firebase-client.js';
 import { apiRequest } from '../api-client.js';
 
@@ -93,7 +93,18 @@ function collectHintRows() {
 document.querySelectorAll('[data-ev-action]').forEach((btn) => {
   btn.addEventListener('click', async () => {
     const action = btn.dataset.evAction;
-    if (action === 'end' && !confirm('End the CTF right now and lock all flag submissions?')) return;
+    if (action === 'end') {
+      const ok = await showConfirmDialog({
+        eyebrow: 'WAR ROOM OVERRIDE',
+        badge: 'FINAL LOCK',
+        title: 'End CyberFest CTF Now?',
+        message: 'This will immediately halt the live arena clock and lock all further flag submissions.',
+        confirmLabel: 'End Event Now',
+        cancelLabel: 'Cancel',
+        tone: 'danger',
+      });
+      if (!ok) return;
+    }
     const payload = { action };
     if (action === 'start') payload.durationMinutes = Number(document.getElementById('cfg-duration').value || 1050);
     if (action === 'extend') payload.addMinutes = 15;
@@ -116,17 +127,17 @@ document.getElementById('scoring-form').addEventListener('submit', async (e) => 
     durationMinutes: Number(document.getElementById('cfg-duration').value || 1050),
     scoreboardFrozen: document.getElementById('cfg-frozen').value === 'true',
     scoring: {
+      easy: {
+        basePoints: Number(document.getElementById('sc-easy-base').value || 300),
+        firstBloodBonus: Number(document.getElementById('sc-easy-fb').value || 50),
+      },
+      medium: {
+        basePoints: Number(document.getElementById('sc-med-base').value || 500),
+        firstBloodBonus: Number(document.getElementById('sc-med-fb').value || 100),
+      },
       hard: {
-        basePoints: Number(document.getElementById('sc-hard-base').value || 300),
-        firstBloodBonus: Number(document.getElementById('sc-hard-fb').value || 50),
-      },
-      very_hard: {
-        basePoints: Number(document.getElementById('sc-vh-base').value || 500),
-        firstBloodBonus: Number(document.getElementById('sc-vh-fb').value || 100),
-      },
-      intense: {
-        basePoints: Number(document.getElementById('sc-int-base').value || 800),
-        firstBloodBonus: Number(document.getElementById('sc-int-fb').value || 150),
+        basePoints: Number(document.getElementById('sc-hard-base').value || 800),
+        firstBloodBonus: Number(document.getElementById('sc-hard-fb').value || 150),
       },
     },
   };
@@ -301,8 +312,41 @@ function renderTeamsTable() {
     btn.addEventListener('click', async () => {
       const teamId = btn.dataset.banTeam;
       const currentlyBanned = btn.dataset.isBanned === '1';
-      const reason = currentlyBanned ? '' : prompt('Reason for disqualification (shown to team):', 'Rule violation');
-      if (!currentlyBanned && reason === null) return;
+      let reason = '';
+      if (currentlyBanned) {
+        const ok = await showConfirmDialog({
+          eyebrow: 'TEAM REINSTATEMENT',
+          badge: 'RESTORE',
+          title: 'Restore Disqualified Team?',
+          message: 'This team will immediately regain arena access and reappear on the live scoreboard.',
+          detailLabel: 'TEAM ID',
+          detailValue: teamId,
+          confirmLabel: 'Restore Team',
+          cancelLabel: 'Cancel',
+          tone: 'ice',
+        });
+        if (!ok) return;
+      } else {
+        const res = await showPromptDialog({
+          eyebrow: 'DISQUALIFICATION PROTOCOL',
+          badge: 'BAN TEAM',
+          title: 'Disqualify Team?',
+          message: 'Provide the disqualification reason shown to this team and logged in the audit trail.',
+          fields: [
+            {
+              name: 'reason',
+              label: 'Reason for Disqualification',
+              defaultValue: 'Rule violation',
+              placeholder: 'e.g. Flag sharing detected',
+            },
+          ],
+          confirmLabel: 'Disqualify Team',
+          cancelLabel: 'Cancel',
+          tone: 'danger',
+        });
+        if (!res) return;
+        reason = res.reason.trim() || 'Rule violation';
+      }
       try {
         await apiRequest('/api/admin/teams', {
           method: 'PATCH',
@@ -319,11 +363,36 @@ function renderTeamsTable() {
   tbody.querySelectorAll('[data-adj-team]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const teamId = btn.dataset.adjTeam;
-      const raw = prompt('Enter score delta (e.g. +100 or -50):', '0');
-      if (raw === null) return;
-      const delta = Number(raw);
-      if (!delta) return;
-      const reason = prompt('Audit log reason:', 'Manual verification adjustment') || 'Manual adjustment';
+      const res = await showPromptDialog({
+        eyebrow: 'SCOREBOARD ADJUSTMENT',
+        badge: 'AUDIT LOGGED',
+        title: 'Adjust Team Score',
+        message: `Apply a manual point delta to team ${teamId}. Positive values add points; negative values deduct.`,
+        fields: [
+          {
+            name: 'delta',
+            label: 'Score Delta (e.g. +100 or -50)',
+            defaultValue: '0',
+            placeholder: '+100 or -50',
+          },
+          {
+            name: 'reason',
+            label: 'Audit Log Reason',
+            defaultValue: 'Manual verification adjustment',
+            placeholder: 'Reason for score adjustment',
+          },
+        ],
+        confirmLabel: 'Apply Adjustment',
+        cancelLabel: 'Cancel',
+        tone: 'amber',
+      });
+      if (!res) return;
+      const delta = Number(res.delta);
+      if (!Number.isFinite(delta) || delta === 0) {
+        showToast({ title: 'INVALID DELTA', message: 'Enter a non-zero numeric point delta.', severity: 'error' });
+        return;
+      }
+      const reason = res.reason.trim() || 'Manual adjustment';
       try {
         await apiRequest('/api/admin/teams', {
           method: 'PATCH',
@@ -374,7 +443,7 @@ function renderChallengesTable() {
       document.getElementById('cf-title').value = c.title || '';
       document.getElementById('cf-slug').value = c.slug || c.id;
       document.getElementById('cf-domain').value = c.domain || 'web';
-      document.getElementById('cf-diff').value = c.difficulty || 'hard';
+      document.getElementById('cf-diff').value = c.difficulty || 'easy';
       document.getElementById('cf-active').value = c.isActive !== false ? 'true' : 'false';
       document.getElementById('cf-pts').value = c.basePoints || 300;
       document.getElementById('cf-fb').value = c.firstBloodBonus || 50;
@@ -392,7 +461,18 @@ function renderChallengesTable() {
   tbody.querySelectorAll('[data-del-chal]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const id = btn.dataset.delChal;
-      if (!confirm(`Delete challenge "${id}" permanently?`)) return;
+      const ok = await showConfirmDialog({
+        eyebrow: 'DESTRUCTIVE ACTION',
+        badge: 'PERMANENT',
+        title: 'Delete Challenge?',
+        message: 'This permanently removes the challenge document from Firestore.',
+        detailLabel: 'CHALLENGE ID',
+        detailValue: id,
+        confirmLabel: 'Delete Permanently',
+        cancelLabel: 'Cancel',
+        tone: 'danger',
+      });
+      if (!ok) return;
       try {
         await apiRequest(`/api/admin/challenges?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
         showToast({ title: 'DELETED', message: id, severity: 'warning' });
@@ -511,12 +591,12 @@ async function refreshAll() {
     document.getElementById('cfg-duration').value = state.event.durationMinutes || 1050;
     document.getElementById('cfg-frozen').value = state.event.scoreboardFrozen ? 'true' : 'false';
     if (state.event.scoring) {
+      document.getElementById('sc-easy-base').value = state.event.scoring.easy.basePoints;
+      document.getElementById('sc-easy-fb').value = state.event.scoring.easy.firstBloodBonus;
+      document.getElementById('sc-med-base').value = state.event.scoring.medium.basePoints;
+      document.getElementById('sc-med-fb').value = state.event.scoring.medium.firstBloodBonus;
       document.getElementById('sc-hard-base').value = state.event.scoring.hard.basePoints;
       document.getElementById('sc-hard-fb').value = state.event.scoring.hard.firstBloodBonus;
-      document.getElementById('sc-vh-base').value = state.event.scoring.very_hard.basePoints;
-      document.getElementById('sc-vh-fb').value = state.event.scoring.very_hard.firstBloodBonus;
-      document.getElementById('sc-int-base').value = state.event.scoring.intense.basePoints;
-      document.getElementById('sc-int-fb').value = state.event.scoring.intense.firstBloodBonus;
     }
   }
 

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Enigma Forge · Unmarked Forge Block Oracle · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/enigma-forge/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">ENIGMA FORGE · FORGE</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="ef-shell">
+      <section class="cf-panel cf-panel-corners ef-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="ef-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-ice">CRYPTO · EASY</span>
+              <span class="cf-pill">ENIGMA FORGE</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Unmarked Forge Block Oracle</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // FORGE</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          An encrypted keyblock file (<code>forge_key.blk</code>) was produced by a sealed 32-bit block cipher with no surviving specification. Submit chosen 4-byte blocks to the live oracle port below to recover its internal keys and decrypt the keyblock.
+        </p>
+
+        <div class="ef-instrument">
+          <div class="ef-hud-bar">
+            <div class="ef-hud-readout">
+              <span>KEYBLOCK: <strong class="ice">forge_key.blk</strong></span>
+              <span>BLOCK SIZE: <strong>4 – 16 BYTES</strong></span>
+              <span>QUERIES: <strong id="forge-query-count">0</strong></span>
+            </div>
+            <button type="button" id="btn-dl-blk" class="cf-btn cf-btn-sm cf-solid">⬇ Download forge_key.blk</button>
+          </div>
+
+          <form id="forge-eval-form" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+            <div style="flex:1;min-width:260px">
+              <label class="cf-label" for="forge-hex-in">Chosen Plaintext Block (8, 16, 24, or 32 hex chars)</label>
+              <input type="text" id="forge-hex-in" class="cf-input mono" maxlength="38" placeholder="e.g. 00000000" autocomplete="off" spellcheck="false" required />
+            </div>
+            <button type="submit" id="forge-eval-btn" class="cf-btn cf-ice-btn">Query Oracle</button>
+            <button type="button" id="btn-clear-forge" class="cf-btn cf-ghost">Clear</button>
+          </form>
+
+          <div id="forge-log" class="ef-probe-log">
+            <div class="muted">// Forge block oracle ready...</div>
+          </div>
+        </div>
+
+        <form id="forge-verify-form" style="margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+          <div style="width:260px">
+            <label class="cf-label" for="forge-key-in">Forge Key (8 hex)</label>
+            <input type="text" id="forge-key-in" class="cf-input mono" maxlength="12" placeholder="8 lowercase hex chars" autocomplete="off" spellcheck="false" required />
+          </div>
+          <button type="submit" id="forge-verify-btn" class="cf-btn cf-ice-btn">Verify Keyblock</button>
+        </form>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="next-gateway-mount"></div>
+      </section>
+
+      <aside class="ef-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/enigma-forge/forge.js"></script>
+</body>
+</html>

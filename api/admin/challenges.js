@@ -77,7 +77,7 @@ export async function GET(request) {
           slug: c.slug || doc.id,
           title: c.title || '',
           domain: c.domain || 'web',
-          difficulty: c.difficulty || 'hard',
+          difficulty: c.difficulty || 'easy',
           estimatedMinutes: Number(c.estimatedMinutes || 30),
           basePoints: Number(c.basePoints || 300),
           firstBloodBonus: Number(c.firstBloodBonus || 50),
@@ -112,7 +112,7 @@ export async function POST(request) {
 
     const title = String(body.title || '').trim();
     const domain = String(body.domain || '').trim().toLowerCase();
-    const difficulty = String(body.difficulty || 'hard').trim().toLowerCase();
+    const difficulty = String(body.difficulty || 'easy').trim().toLowerCase();
     const flag = String(body.flag || '').trim();
 
     const flagMode = body.flagMode === 'dynamic_team' ? 'dynamic_team' : 'static';

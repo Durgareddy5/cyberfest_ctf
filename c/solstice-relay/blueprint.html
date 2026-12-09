@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Solstice Relay · 3D Isometric Core Blueprint · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/solstice-relay/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">SOLSTICE RELAY · 3D BLUEPRINT</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="sr-shell">
+      <section class="cf-panel cf-panel-corners sr-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="sr-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-ice">OSINT · MEDIUM</span>
+              <span class="cf-pill">SOLSTICE RELAY</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">3D Isometric Core Blueprint Vault</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // BLUEPRINT</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          Assemble the 3×3×3 orbital relay voxel core across layers <code>Z0</code> (base), <code>Z1</code> (mid), and <code>Z2</code> (top) so its orthographic shadows match the visible <code>FRONT (XZ)</code> and <code>RIGHT (YZ)</code> schematics alongside the offline <code>TOP (XY)</code> shadow and exact per-layer mass budgets (<code>Z0 / Z1 / Z2</code>) decoded from <code>relay_frame.bin</code>.
+        </p>
+
+        <div class="sr-instrument">
+          <div class="sr-proj-strip">
+            <div class="sr-proj-card" id="card-proj-front">
+              <div class="font-mono ice" style="font-size:0.7rem;letter-spacing:0.08em">TARGET FRONT (XZ · Z2→Z0)</div>
+              <div class="sr-mini-grid" id="target-front-grid"></div>
+              <div class="font-mono muted" style="font-size:0.66rem" id="status-front">MISMATCH</div>
+            </div>
+            <div class="sr-proj-card" id="card-proj-right">
+              <div class="font-mono ice" style="font-size:0.7rem;letter-spacing:0.08em">TARGET RIGHT (YZ · Z2→Z0)</div>
+              <div class="sr-mini-grid" id="target-right-grid"></div>
+              <div class="font-mono muted" style="font-size:0.66rem" id="status-right">MISMATCH</div>
+            </div>
+            <div class="sr-proj-card is-offline">
+              <div class="font-mono amber" style="font-size:0.7rem;letter-spacing:0.08em">YOUR LIVE TOP (XY · Y0→Y2)</div>
+              <div class="sr-mini-grid" id="live-top-grid"></div>
+              <div class="font-mono amber" style="font-size:0.64rem">MATCH TO relay_frame.bin</div>
+            </div>
+          </div>
+
+          <div class="sr-bp-layout">
+            <div>
+              <div class="sr-canvas-stage">
+                <canvas id="iso-canvas" width="380" height="320"></canvas>
+              </div>
+              <div class="sr-controls-row" style="margin-top:10px">
+                <div class="sr-slider-group" style="min-width:130px">
+                  <span>YAW: <strong id="hud-yaw" class="ice">38°</strong></span>
+                  <input type="range" id="sl-yaw" min="-180" max="180" step="2" value="38" />
+                </div>
+                <div class="sr-slider-group" style="min-width:130px">
+                  <span>TILT: <strong id="hud-pitch" class="ice">30°</strong></span>
+                  <input type="range" id="sl-pitch" min="14" max="66" step="2" value="30" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="sr-hud-bar" style="margin-bottom:10px">
+                <div class="sr-hud-readout">
+                  <span>TOTAL MASS: <strong id="hud-total-voxels" class="mint">0</strong></span>
+                  <span>Z0/Z1/Z2: <strong id="hud-layer-masses" class="amber">0 / 0 / 0</strong></span>
+                </div>
+              </div>
+              <div class="sr-layers-stack" id="voxel-layers-mount"></div>
+            </div>
+          </div>
+
+          <div class="sr-controls-row" style="justify-content:center;margin-top:18px">
+            <button type="button" id="btn-clear-voxels" class="cf-btn cf-btn-sm cf-ghost">Clear Core</button>
+            <button type="button" id="blueprint-verify-btn" class="cf-btn cf-ice-btn">Commit 3D Core Assembly</button>
+          </div>
+        </div>
+
+        <div id="node-feedback" class="font-mono" style="margin-top:14px;font-size:0.84rem;min-height:22px"></div>
+        <div id="flag-reveal-mount"></div>
+      </section>
+
+      <aside class="sr-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/solstice-relay/blueprint.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>BlackBox Telemetry · MicroFS Disk Carving · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/blackbox-telemetry/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">BLACKBOX TELEMETRY · DISK</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="bb-shell">
+      <section class="cf-panel cf-panel-corners bb-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="bb-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-amber">FORENSICS · MEDIUM</span>
+              <span class="cf-pill">BLACKBOX TELEMETRY</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">MicroFS Disk Carving</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // DISK</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          Download <code>blackbox_fs.img</code> — a raw 64 KB <code>MicroFS-512</code> flash partition (128 sectors × 512 bytes). Shortly before impact, a compressed evidence archive was deleted from the root directory and its FAT entries were zeroed — leaving its fragmented clusters scattered across unallocated disk space.
+        </p>
+        <div class="font-mono" style="margin-top:10px;font-size:0.78rem;color:var(--amber)">
+          ▸ Locate the deleted directory entry, carve &amp; reassemble all fragmented clusters from unallocated space, decompress the zlib archive, retain both <code>diskSecret</code> and <code>walKey</code>, and verify <code>diskSecret</code> below.
+        </div>
+
+        <div class="bb-box">
+          <div class="stat-strip">
+            <div class="stat-card">
+              <span>IMAGE SIZE</span>
+              <strong id="disk-size">65,536 bytes</strong>
+            </div>
+            <div class="stat-card">
+              <span>GEOMETRY</span>
+              <strong id="disk-geom">128 × 512 B</strong>
+            </div>
+            <div class="stat-card">
+              <span>FILESYSTEM</span>
+              <strong class="ice">MicroFS-512</strong>
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <button type="button" id="btn-dl-disk" class="cf-btn cf-ice-btn">⬇ Download blackbox_fs.img</button>
+          </div>
+
+          <pre class="mono-block" style="margin-top:14px">MICROFS-512 DISK LAYOUT (Little-Endian):
+  Sector 0: Superblock [0..3] "MFS5" | [4..5] secSize(512) | [6..7] totalSec(128) | [8..9] dirSec(1) | [10..11] fatSec(2)
+  Sector 1: Root Directory (16 entries x 32B):
+            [0] status (0x01=ACTIVE, 0xE5=DELETED) | [1..15] filename | [16..17] startCluster | [18..21] fileSize | [22..25] crc32
+  Sector 2: Cluster Allocation Table (128 x uint16LE: nextCluster, 0xFFFF=EOF, 0x0000=FREE)
+  Sectors 3..127: Data Clusters</pre>
+        </div>
+
+        <form id="disk-verify-form" style="margin-top:22px;display:flex;flex-direction:column;gap:12px">
+          <div>
+            <label class="cf-label" for="disk-secret">Carved Vault diskSecret (12 hex)</label>
+            <input type="text" id="disk-secret" class="cf-input mono" placeholder="12 lowercase hex chars" autocomplete="off" spellcheck="false" required />
+          </div>
+          <button type="submit" id="disk-verify-btn" class="cf-btn cf-ice-btn" style="align-self:flex-start">Verify Carved Vault</button>
+        </form>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="next-gateway-mount"></div>
+      </section>
+
+      <aside class="bb-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/blackbox-telemetry/disk.js"></script>
+</body>
+</html>

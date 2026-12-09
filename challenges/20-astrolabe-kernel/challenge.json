@@ -1,0 +1,74 @@
+{
+  "order": 20,
+  "slug": "astrolabe-kernel",
+  "title": "Astrolabe Kernel",
+  "domain": "pwn",
+  "difficulty": "hard",
+  "estimatedMinutes": 100,
+  "basePoints": 800,
+  "firstBloodBonus": 150,
+  "author": "DDC Kernel Architecture & Applied Physics Lab · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "astrolabe_kernel",
+  "isActive": true,
+  "tags": ["LRU Cache Timing", "2-Level MMU", "BFSK RTTY", "2D Fresnel FFT", "Hill Matrix Mod256", "Celestial Astrolabe"],
+  "connectionInfo": "/c/astrolabe-kernel",
+  "distFiles": [],
+  "description": "The CyberFest 2027 capstone kernel sealed its sovereign vault behind an 8-set 2-way LRU cache-timing probe bench, a strict W^X 2-level virtual-memory MMU patchboard, an asynchronous BFSK RTTY teletype burst, a 2D digital Fresnel wave-diffraction hologram, a 2x2 matrix-affine firmware coprocessor, and a celestial astrolabe planisphere.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "2-Way LRU Cache Bench — Eviction Signature Hint",
+      "cost": 55,
+      "content": "Prime all 8 sets before triggering each micro-phase Φ0–Φ3. In each phase, exactly one set shows 1 high-latency miss (~50 cycles, Single-Miss Set) and one set shows 2 high-latency misses on both ways (Double-Miss Set). Concatenate [Single, Double] for Φ0 through Φ3 into an 8-digit octal code."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "mmu",
+      "label": "2-Level MMU Patchboard — Bit-Slice & W^X Hint",
+      "cost": 65,
+      "content": "Split each 12-bit VA into PDE = (VA >> 9) & 7, PTE = (VA >> 6) & 7, and Offset = VA & 0x3F. Map each required PDE to a Page Table Frame (0–3), map the target PTE to PFN = PA >> 6, enable W=1,X=0 for stack writes, W=0,X=1 for code exec, and keep the guard page unmapped (Present=0)."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "rtty",
+      "label": "BFSK RTTY Demodulator — Twin-Peak Lock Hint",
+      "cost": 75,
+      "content": "Read the midpoint and separation between the two bright peaks on the audio spectrum to pick Center Frequency (1000/1200/1450/1700 Hz) and Shift (170/425/850 Hz). Then toggle Polarity (NORM/INV) and Baud Rate (50/75/100) until the live 8N1 UART monitor outputs 6 clean uppercase characters."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "slit",
+      "label": "2D Fresnel Hologram — Axis-by-Axis Focusing Hint",
+      "cost": 85,
+      "content": "Focus one optical axis at a time: first sweep Horizontal Focus Zx (-10..+10) until vertical strokes sharpen, then sweep Vertical Focus Zy (-10..+10) until horizontal bars lock in, and finally trim Oblique Astigmatism Axy (-6..+6) to un-shear the 4 characters cleanly."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "firmware",
+      "label": "Astrolabe Firmware Oracle — 2x2 Hill Matrix & Rotation Hint",
+      "cost": 95,
+      "content": "Each 2-byte block (x, y) at block b encodes u = (m00*x + m01*y + c0 + b*d0) mod 256, v = (m10*x + m11*y + c1 + b*d1) mod 256, then outputs [rol8(u, rU), rol8(v, rV)]. Probe 0000, 0100, 0200, 0300 and find the unique rotations (rU, rV) where ror8 makes differences constant mod 256! Then recover M, c, d from 00000000, 0100, 0001 and invert M mod 256."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "astrolabe",
+      "label": "Celestial Astrolabe Vault — Conjunction Lock Hint",
+      "cost": 100,
+      "content": "Follow the ephemeris from astrolabe_fw.bin in order: (1) rotate Outer Rete until OUTER_ZENITH_GLYPH sits directly under the top 12 o'clock Zenith marker, (2) rotate Mid Tympanum until the named Aperture overlaps the named Outer Star, (3) point the Inner Alidade golden needle through ALIDADE_PRIMARY_SIGHT and cross-check (Outer + Mid + Inner) mod 24."
+    }
+  ]
+}

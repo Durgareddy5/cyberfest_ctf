@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Parallax Vault · Tri-Plate Optical Lightbox · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/parallax-vault/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">PARALLAX VAULT · LIGHTBOX</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="pv-shell">
+      <section class="cf-panel cf-panel-corners pv-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="pv-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-crimson">FORENSICS · HARD</span>
+              <span class="cf-pill">PARALLAX VAULT</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Tri-Plate Optical Lightbox</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // LIGHTBOX</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          Three cryptographic acetate plates rest on the illuminated table above fixed Plate γ. Any single plate or pair is pure random noise — rotate and translate Plates α and β into exact optical registration to reveal the vault seal.
+        </p>
+
+        <div class="pv-instrument">
+          <div class="pv-hud-bar">
+            <div class="pv-hud-readout">
+              <span>ACTIVE PLATE: <strong id="hud-active-plate" class="ice">PLATE α</strong></span>
+              <span>SUPERPOSITION: <strong class="mint">α ⊕ β ⊕ γ</strong></span>
+            </div>
+            <button type="button" id="btn-reset-plates" class="cf-btn cf-btn-sm cf-ghost">Zero All Plates</button>
+          </div>
+
+          <div class="pv-lightbox-layout">
+            <div>
+              <div class="pv-canvas-stage" id="lightbox-stage" style="max-width:480px;margin:0 auto;cursor:grab;touch-action:none">
+                <canvas id="lightbox-canvas" width="480" height="480"></canvas>
+              </div>
+              <div class="font-mono muted" style="text-align:center;font-size:0.7rem;margin-top:10px">
+                DRAG ON LIGHTBOX OR USE ARROW KEYS TO NUDGE ACTIVE PLATE (1px)
+              </div>
+            </div>
+
+            <div>
+              <!-- Plate Alpha Controls -->
+              <div class="pv-plate-panel is-selected" id="panel-alpha">
+                <div class="pv-plate-head">
+                  <span class="ice">● PLATE α (MOVABLE)</span>
+                  <button type="button" id="btn-select-alpha" class="cf-btn cf-btn-sm cf-ghost" style="padding:4px 8px;font-size:0.66rem">Active</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+                  <span class="font-mono muted" style="font-size:0.72rem">ROTATION: <strong id="alpha-rot-val" class="ice">0°</strong></span>
+                  <button type="button" id="btn-rotate-alpha" class="cf-btn cf-btn-sm cf-solid" style="padding:5px 10px;font-size:0.7rem">↻ +90° CW</button>
+                </div>
+                <div class="pv-dpad" data-plate="alpha">
+                  <div></div>
+                  <button type="button" data-dx="0" data-dy="-1">▲</button>
+                  <div></div>
+                  <button type="button" data-dx="-1" data-dy="0">◀</button>
+                  <button type="button" data-reset="alpha" title="Zero Alpha">•</button>
+                  <button type="button" data-dx="1" data-dy="0">▶</button>
+                  <div></div>
+                  <button type="button" data-dx="0" data-dy="1">▼</button>
+                  <div></div>
+                </div>
+                <div class="pv-coord-inputs">
+                  <div>
+                    <label for="alpha-dx">SHIFT X (dx)</label>
+                    <input type="number" id="alpha-dx" min="-20" max="20" value="0" />
+                  </div>
+                  <div>
+                    <label for="alpha-dy">SHIFT Y (dy)</label>
+                    <input type="number" id="alpha-dy" min="-20" max="20" value="0" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Plate Beta Controls -->
+              <div class="pv-plate-panel" id="panel-beta">
+                <div class="pv-plate-head">
+                  <span class="amber">● PLATE β (MOVABLE)</span>
+                  <button type="button" id="btn-select-beta" class="cf-btn cf-btn-sm cf-ghost" style="padding:4px 8px;font-size:0.66rem">Select</button>
+                </div>
+                <div class="pv-dpad" data-plate="beta">
+                  <div></div>
+                  <button type="button" data-dx="0" data-dy="-1">▲</button>
+                  <div></div>
+                  <button type="button" data-dx="-1" data-dy="0">◀</button>
+                  <button type="button" data-reset="beta" title="Zero Beta">•</button>
+                  <button type="button" data-dx="1" data-dy="0">▶</button>
+                  <div></div>
+                  <button type="button" data-dx="0" data-dy="1">▼</button>
+                  <div></div>
+                </div>
+                <div class="pv-coord-inputs">
+                  <div>
+                    <label for="beta-dx">SHIFT X (dx)</label>
+                    <input type="number" id="beta-dx" min="-20" max="20" value="0" />
+                  </div>
+                  <div>
+                    <label for="beta-dy">SHIFT Y (dy)</label>
+                    <input type="number" id="beta-dy" min="-20" max="20" value="0" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Plate Gamma Indicator -->
+              <div class="pv-plate-panel" style="margin-bottom:0">
+                <div class="pv-plate-head" style="margin-bottom:0">
+                  <span class="muted">■ PLATE γ (ANCHORED)</span>
+                  <span class="font-mono muted" style="font-size:0.68rem">0°, (0, 0)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form id="lightbox-verify-form" style="margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+          <div style="width:240px">
+            <label class="cf-label" for="lightbox-glyph-in">Revealed Optical Glyph</label>
+            <input type="text" id="lightbox-glyph-in" class="cf-input mono" maxlength="8" placeholder="4 characters" autocomplete="off" spellcheck="false" required />
+          </div>
+          <button type="submit" id="lightbox-verify-btn" class="cf-btn cf-ice-btn">Verify Superposition &amp; Release Flag</button>
+        </form>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="flag-reveal-mount"></div>
+      </section>
+
+      <aside class="pv-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/parallax-vault/lightbox.js"></script>
+</body>
+</html>

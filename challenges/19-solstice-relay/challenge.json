@@ -1,0 +1,74 @@
+{
+  "order": 19,
+  "slug": "solstice-relay",
+  "title": "Solstice Relay",
+  "domain": "osint",
+  "difficulty": "medium",
+  "estimatedMinutes": 70,
+  "basePoints": 500,
+  "firstBloodBonus": 100,
+  "author": "DDC Geospatial OSINT & Signals Intelligence Lab · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "solstice_relay",
+  "isActive": true,
+  "tags": ["Solar Geolocation", "Lenticular Optics", "FHSS SIGINT", "Byzantine Graph", "GF256 CBC", "3D Orthographic Voxels"],
+  "connectionInfo": "/c/solstice-relay",
+  "distFiles": [],
+  "description": "A clandestine orbital relay network locked its command dossier behind a global solar-terminator gnomon geolocator, a skewed multi-pitch lenticular optical badge, a jammed wideband FHSS audio intercept, a 12-node Byzantine peer-attestation graph, a finite-field CBC telemetry oracle, and a 3D isometric orthographic voxel core.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "Solar Terminator Geolocator — Gnomon Shadow Hint",
+      "cost": 40,
+      "content": "Click each of the 3 intercepted observation timestamps to jump the world map UTC clock. Only pins inside the lit daylight zone at all 3 timestamps are candidates — click those pins and compare their live green gnomon shadow vectors against the 3 amber intercepted shadow dials."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "lenticular",
+      "label": "Lenticular Optical Loupe — Pitch & Skew Hint",
+      "cost": 45,
+      "content": "Check the raw strip width shown in the HUD: the logical frame is 60 columns wide, so dividing rawWidth by 60 gives the exact Lens Pitch P (3, 4, 5, or 6) immediately! Then sweep Rib Skew (-2..+2) and Viewing Phase (0..P-1) until the decoy static disappears into 4 clean characters."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "fhss",
+      "label": "Wideband FHSS De-Hopper — Jammer vs Carrier Hint",
+      "cost": 55,
+      "content": "The 4 decoy jammers in every slot are continuous flat bars, while the true hopping carrier is cleanly pulse-modulated (1 to 4 discrete pulses). Try odd Hop Strides (3, 5, 7, 9, 11, 13) and scan Initial Channel CH0 (0–15) until all 8 slots show pulsed waveforms on the bottom de-hopped oscilloscope."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "merkle",
+      "label": "Byzantine Relay Graph — Honest Clique Hint",
+      "cost": 60,
+      "content": "Honest relays NEVER contradict each other: if node A trusts node B, and both are honest, they will agree on every shared peer. Look for the 3 nodes that receive multiple red DISTRUST rays from the rest of the network while falsely vouching for each other or accusing members of the 9-node honest core."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "telemetry",
+      "label": "Orbital Telemetry Oracle — GF(256) CBC Recovery Hint",
+      "cost": 70,
+      "content": "The encoder computes C[i] = gfMul(P[i] ^ prev, M) ^ ((K0 + i*stepK) & 0xFF) in AES GF(2^8) mod 0x11B. Query 000000 and 01: M = C(01)[0] ^ C(00)[0]! Then for i=1 and i=2 of 000000, mask[i] = C[i] ^ gfMul(C[i-1], M) gives stepK = (mask[2] - mask[1]) & 0xFF, K0 = (mask[1] - stepK) & 0xFF, and iv = gfMul(C[0] ^ K0, gfInv(M))."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "blueprint",
+      "label": "3D Isometric Voxel Vault — Mass Carving Hint",
+      "cost": 75,
+      "content": "Start by placing voxels only where Front XZ, Right YZ, and Top XY (from relay_frame.bin) are all lit, then carve out redundant cubes from layers Z0, Z1, and Z2 until each layer hits its exact LAYER_MASS_Z0/Z1/Z2 count while keeping all three 3x3 shadows intact."
+    }
+  ]
+}

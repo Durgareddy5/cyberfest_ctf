@@ -1,0 +1,74 @@
+{
+  "order": 13,
+  "slug": "loom-protocol",
+  "title": "Loom Protocol",
+  "domain": "web",
+  "difficulty": "easy",
+  "estimatedMinutes": 50,
+  "basePoints": 300,
+  "firstBloodBonus": 50,
+  "author": "DDC Edge Systems & Protocol Lab · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "loom_protocol",
+  "isActive": true,
+  "tags": ["Conduit Routing", "Barrier Scanimation", "Policy Sandbox", "Lissajous PLL", "Affine Wireframe", "Mechanical Cryptex"],
+  "connectionInfo": "/c/loom-protocol",
+  "distFiles": [],
+  "description": "A zero-trust edge router sealed its operator vault behind a fiber-optic switchboard, an interlaced scanimation plate, a silent policy sandbox, a dual-oscillator Lissajous scope, an unmarked binary config serializer, and a five-ring geometric cryptex.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "Fiber Conduit Switchboard — Clean Path Hint",
+      "cost": 30,
+      "content": "Click conduit tiles to rotate them 90 degrees clockwise. Build one unbroken, leak-free path from the left IN port through all three glowing repeater nodes (R1, R2, R3) to the right OUT port without dead-ending into any firewall block."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "moire",
+      "label": "Barrier-Grid Scanimation — Slit Pitch Hint",
+      "cost": 35,
+      "content": "The striped image interleaves multiple frames vertically at a constant pixel pitch of 3, 4, or 5 pixels. Set the Grating Pitch slider to 3, 4, or 5 and slide the Barrier Phase step by step until the black bars mask out every decoy stripe and leave 4 clean letters."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "headers",
+      "label": "Zero-Trust Policy Sandbox — Pair Isolation Hint",
+      "cost": 40,
+      "content": "Hold Region fixed while sweeping all 4 Tiers: the one that shifts ROUTE from 403 to 307 (or 307 to 200) is the right Tier! Repeat for Region, then Proto/Cache. For the 4-bit Trace bank, flip one bit at a time — if DELTA decreases by 1, keep that bit flipped."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "waveform",
+      "label": "Lissajous Phase-Lock Scope — Harmonic Counting Hint",
+      "cost": 45,
+      "content": "Count the number of vertical tangency lobes against horizontal tangency lobes on the amber reference curve to read the ratio (fX : fY), then sweep Phase until both the cyan curve AND the moving start-phase bead overlap the amber trace identically."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "wireframe",
+      "label": "Config Serializer — 16-Bit Affine Probe Hint",
+      "cost": 50,
+      "content": "Send 0000 to read addConst (stored little-endian!). Send 0001 and subtract addConst mod 65536 (reading little-endian) to recover oddMul. Compute the modular inverse of oddMul mod 65536 to decrypt every 2-byte little-endian word of loom_edge.cfg back into big-endian ASCII."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "cryptex",
+      "label": "Mechanical Symbol Cryptex — Notch Offset Hint",
+      "cost": 55,
+      "content": "Rotate each of the 5 rings until its engraved brass diamond notch sits centered on the middle laser hairline. From that notch position, step each ring up (+k) or down (-k) by the exact signed CRYPTEX_STEPS values decrypted from loom_edge.cfg."
+    }
+  ]
+}

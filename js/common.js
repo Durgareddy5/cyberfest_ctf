@@ -17,9 +17,9 @@ export const DOMAINS = [
 export const DOMAIN_MAP = Object.fromEntries(DOMAINS.map((d) => [d.id, d]));
 
 export const DIFFICULTY_META = {
-  hard: { label: 'HARD', est: '≥ 30 MIN', cls: 'cf-pill-ice', pts: 300, fb: 50 },
-  very_hard: { label: 'VERY HARD', est: '≥ 1 HR', cls: 'cf-pill-amber', pts: 500, fb: 100 },
-  intense: { label: 'INTENSE', est: '≥ 1 HR 30 MIN', cls: 'cf-pill-crimson', pts: 800, fb: 150 },
+  easy: { label: 'EASY', est: '≥ 30 MIN', cls: 'cf-pill-ice', pts: 300, fb: 50 },
+  medium: { label: 'MEDIUM', est: '≥ 1 HR', cls: 'cf-pill-amber', pts: 500, fb: 100 },
+  hard: { label: 'HARD', est: '≥ 1 HR 30 MIN', cls: 'cf-pill-crimson', pts: 800, fb: 150 },
 };
 
 export function formatCountdownParts(ms) {

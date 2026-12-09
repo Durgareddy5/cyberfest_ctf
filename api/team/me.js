@@ -62,7 +62,7 @@ export async function GET(request) {
           challengeId: s.challengeId,
           challengeTitle: s.challengeTitle || s.challengeId,
           domain: s.domain || 'web',
-          difficulty: s.difficulty || 'hard',
+          difficulty: s.difficulty || 'easy',
           awardedPoints: Number(s.awardedPoints || 0),
           isFirstBlood: Boolean(s.isFirstBlood),
           solvedByEmail: s.solvedByEmail || '',

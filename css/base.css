@@ -561,6 +561,189 @@ a {
 }
 
 /* ==========================================================================
+   Centered Tactical Confirmation Dialog (Hint Unlock & Critical Actions)
+   ========================================================================== */
+.cf-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 5, 8, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.cf-confirm-overlay.is-open {
+  opacity: 1;
+}
+
+.cf-confirm-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 452px;
+  padding: 26px 26px 22px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--amber-border);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(240, 180, 90, 0.13), transparent 62%),
+    linear-gradient(180deg, rgba(16, 19, 25, 0.98), rgba(7, 9, 13, 0.99));
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  transform: translateY(10px) scale(0.96);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cf-confirm-overlay.is-open .cf-confirm-dialog {
+  transform: translateY(0) scale(1);
+}
+
+.cf-confirm-dialog.tone-danger {
+  border-color: var(--crimson-border);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 84, 112, 0.14), transparent 62%),
+    linear-gradient(180deg, rgba(18, 15, 19, 0.98), rgba(7, 9, 13, 0.99));
+}
+
+.cf-confirm-dialog.tone-ice {
+  border-color: var(--ice-border);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(134, 190, 206, 0.14), transparent 62%),
+    linear-gradient(180deg, rgba(14, 19, 25, 0.98), rgba(7, 9, 13, 0.99));
+}
+
+.cf-confirm-dialog::before,
+.cf-confirm-dialog::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.cf-confirm-dialog::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--amber);
+  border-left: 2px solid var(--amber);
+  border-top-left-radius: var(--r-md);
+}
+
+.cf-confirm-dialog::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--amber);
+  border-right: 2px solid var(--amber);
+  border-bottom-right-radius: var(--r-md);
+}
+
+.cf-confirm-dialog.tone-danger::before,
+.cf-confirm-dialog.tone-danger::after {
+  border-color: var(--crimson);
+}
+
+.cf-confirm-dialog.tone-ice::before,
+.cf-confirm-dialog.tone-ice::after {
+  border-color: var(--ice);
+}
+
+.cf-confirm-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.cf-confirm-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.cf-confirm-dialog.tone-danger .cf-confirm-eyebrow {
+  color: var(--crimson);
+}
+
+.cf-confirm-dialog.tone-ice .cf-confirm-eyebrow {
+  color: var(--ice-bright);
+}
+
+.cf-confirm-badge {
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--amber-border);
+  background: rgba(240, 180, 90, 0.12);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.cf-confirm-dialog.tone-danger .cf-confirm-badge {
+  border-color: var(--crimson-border);
+  background: var(--crimson-dim);
+  color: var(--crimson);
+}
+
+.cf-confirm-title {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.cf-confirm-msg {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.62;
+}
+
+.cf-confirm-detail {
+  margin-top: 14px;
+  padding: 11px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(4, 6, 9, 0.85);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ice-bright);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cf-confirm-actions {
+  margin-top: 22px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cf-amber-btn {
+  background: var(--amber);
+  color: #07090d;
+}
+
+.cf-amber-btn:hover:not(:disabled) {
+  background: #f7c778;
+  box-shadow: 0 0 28px rgba(240, 180, 90, 0.35);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
    Footer (CyberFest 2027 · CBIT Hyderabad + Live IST Clock)
    ========================================================================== */
 .cf-footer {

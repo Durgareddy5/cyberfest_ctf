@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Astrolabe Kernel · Celestial Astrolabe Planisphere · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/astrolabe-kernel/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">ASTROLABE KERNEL · PLANISPHERE</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="ak-shell">
+      <section class="cf-panel cf-panel-corners ak-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="ak-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-ice">PWN · HARD</span>
+              <span class="cf-pill">ASTROLABE KERNEL</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Celestial Astrolabe Planisphere Vault</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // ASTROLABE</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          Rotate the three concentric astronomical rings — <strong>Outer Rete</strong>, <strong>Middle Tympanum</strong>, and <strong>Inner Meridian Alidade</strong> — into the exact celestial conjunction specified inside your decrypted <code>astrolabe_fw.bin</code> ephemeris: place the designated constellation glyph under the <code>▲ ZENITH</code> crown, align the designated aperture directly beneath its paired star, and point the golden Alidade needle through its target aperture.
+        </p>
+
+        <div class="ak-instrument">
+          <div class="ak-hud-bar">
+            <div class="ak-hud-readout">
+              <span>OUTER: <strong id="hud-outer" class="amber">0</strong></span>
+              <span>MID: <strong id="hud-mid" class="ice">0</strong></span>
+              <span>INNER: <strong id="hud-inner" class="mint">0</strong></span>
+              <span>SUM MOD 24: <strong id="hud-sum" class="gold">0</strong></span>
+            </div>
+            <button type="button" id="btn-reset-astro" class="cf-btn cf-btn-sm cf-ghost">Zero Rings</button>
+          </div>
+
+          <div class="ak-astro-layout">
+            <div class="ak-canvas-stage" style="max-width:520px;margin:0 auto">
+              <canvas id="astrolabe-canvas" width="520" height="520"></canvas>
+            </div>
+
+            <div>
+              <div class="ak-ring-ctrl">
+                <div class="ak-ring-head">
+                  <span class="amber">OUTER RETE RING</span>
+                  <span id="lbl-outer-deg" class="muted">0° (T00)</span>
+                </div>
+                <div class="ak-ring-btns">
+                  <button type="button" class="cf-btn cf-btn-sm cf-solid" data-ring="outer" data-delta="-1">⟲ −15°</button>
+                  <button type="button" class="cf-btn cf-btn-sm cf-solid" data-ring="outer" data-delta="1">+15° ⟳</button>
+                </div>
+              </div>
+
+              <div class="ak-ring-ctrl">
+                <div class="ak-ring-head">
+                  <span class="ice">MIDDLE TYMPANUM</span>
+                  <span id="lbl-mid-deg" class="muted">0° (T00)</span>
+                </div>
+                <div class="ak-ring-btns">
+                  <button type="button" class="cf-btn cf-btn-sm cf-solid" data-ring="mid" data-delta="-1">⟲ −15°</button>
+                  <button type="button" class="cf-btn cf-btn-sm cf-solid" data-ring="mid" data-delta="1">+15° ⟳</button>
+                </div>
+              </div>
+
+              <div class="ak-ring-ctrl">
+                <div class="ak-ring-head">
+                  <span class="mint">INNER ALIDADE</span>
+                  <span id="lbl-inner-deg" class="muted">0° (T00)</span>
+                </div>
+                <div class="ak-ring-btns">
+                  <button type="button" class="cf-btn cf-btn-sm cf-solid" data-ring="inner" data-delta="-1">⟲ −15°</button>
+                  <button type="button" class="cf-btn cf-btn-sm cf-solid" data-ring="inner" data-delta="1">+15° ⟳</button>
+                </div>
+              </div>
+
+              <div class="font-mono muted" style="font-size:0.7rem;line-height:1.65;margin-top:8px" id="astro-conj-status">
+                Active alignments will illuminate as stars overlap tympanum apertures.
+              </div>
+
+              <button type="button" id="astrolabe-verify-btn" class="cf-btn cf-ice-btn" style="width:100%;margin-top:14px">
+                Engage Celestial Lock
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="node-feedback" class="font-mono" style="margin-top:14px;font-size:0.84rem;min-height:22px"></div>
+        <div id="flag-reveal-mount"></div>
+      </section>
+
+      <aside class="ak-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/astrolabe-kernel/astrolabe.js"></script>
+</body>
+</html>

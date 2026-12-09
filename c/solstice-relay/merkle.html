@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Solstice Relay · Byzantine Trust Graph · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/solstice-relay/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">SOLSTICE RELAY · TRUST GRAPH</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="sr-shell">
+      <section class="cf-panel cf-panel-corners sr-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="sr-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-ice">OSINT · MEDIUM</span>
+              <span class="cf-pill">SOLSTICE RELAY</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Byzantine Relay Trust-Graph Auditor</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // MERKLE</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          Exactly <strong>3 of the 12</strong> signing relays (<code>R01</code>–<code>R12</code>) have been compromised. Every honest relay reports the exact truth about every peer it audits (<code>TRUST</code> for honest peers, <code>DISTRUST</code> for compromised peers), while every compromised relay falsifies at least one peer verdict. Click nodes to inspect their directed audit rays and quarantine the unique 3 compromised relays.
+        </p>
+
+        <div class="sr-instrument">
+          <div class="sr-hud-bar">
+            <div class="sr-hud-readout">
+              <span>INSPECTING: <strong id="hud-selected" class="ice">NONE</strong></span>
+              <span>QUARANTINED: <strong id="hud-quarantine" class="amber">0 / 3</strong></span>
+            </div>
+            <div class="sr-seg-group" id="edge-filter-grp">
+              <button type="button" class="sr-seg-btn is-active" data-filter="selected">SELECTED RAYS</button>
+              <button type="button" class="sr-seg-btn" data-filter="distrust">ALL DISTRUST</button>
+              <button type="button" class="sr-seg-btn" data-filter="all">ALL EDGES</button>
+            </div>
+          </div>
+
+          <div class="sr-graph-layout">
+            <div class="sr-canvas-stage" style="max-width:520px;margin:0 auto">
+              <canvas id="byz-graph-canvas" width="520" height="460"></canvas>
+            </div>
+
+            <div class="sr-inspect-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <strong id="insp-node-id" class="ice">Select a Relay Node</strong>
+                <span id="insp-node-fp" class="muted">FP ----</span>
+              </div>
+              <div style="margin-top:10px;display:flex;gap:8px">
+                <button type="button" id="btn-toggle-quarantine" class="cf-btn cf-btn-sm cf-solid" disabled>Flag Compromised</button>
+                <button type="button" id="btn-clear-quarantine" class="cf-btn cf-btn-sm cf-ghost">Clear</button>
+              </div>
+              <div class="sr-suspect-bar" id="suspect-chip-bar"></div>
+              <div class="muted" style="margin-top:12px;font-size:0.68rem;letter-spacing:0.08em">DIRECTED PEER AUDITS</div>
+              <div class="sr-edge-list" id="insp-edge-list">
+                <div class="muted">Click any node on the graph to view its outgoing &amp; incoming peer attestations.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+          <button type="button" id="merkle-verify-btn" class="cf-btn cf-ice-btn">Quarantine 3 Compromised Relays</button>
+          <span class="font-mono muted" style="font-size:0.78rem" id="merkle-summary">Quarantined: none</span>
+        </div>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="next-gateway-mount"></div>
+      </section>
+
+      <aside class="sr-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/solstice-relay/merkle.js"></script>
+</body>
+</html>

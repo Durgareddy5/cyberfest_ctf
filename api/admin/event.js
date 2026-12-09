@@ -90,17 +90,17 @@ export async function POST(request) {
       }
       if (body.scoring && typeof body.scoring === 'object') {
         next.scoring = {
+          easy: {
+            basePoints: Math.max(0, Number(body.scoring.easy?.basePoints ?? current.scoring.easy.basePoints)),
+            firstBloodBonus: Math.max(0, Number(body.scoring.easy?.firstBloodBonus ?? current.scoring.easy.firstBloodBonus)),
+          },
+          medium: {
+            basePoints: Math.max(0, Number(body.scoring.medium?.basePoints ?? current.scoring.medium.basePoints)),
+            firstBloodBonus: Math.max(0, Number(body.scoring.medium?.firstBloodBonus ?? current.scoring.medium.firstBloodBonus)),
+          },
           hard: {
             basePoints: Math.max(0, Number(body.scoring.hard?.basePoints ?? current.scoring.hard.basePoints)),
             firstBloodBonus: Math.max(0, Number(body.scoring.hard?.firstBloodBonus ?? current.scoring.hard.firstBloodBonus)),
-          },
-          very_hard: {
-            basePoints: Math.max(0, Number(body.scoring.very_hard?.basePoints ?? current.scoring.very_hard.basePoints)),
-            firstBloodBonus: Math.max(0, Number(body.scoring.very_hard?.firstBloodBonus ?? current.scoring.very_hard.firstBloodBonus)),
-          },
-          intense: {
-            basePoints: Math.max(0, Number(body.scoring.intense?.basePoints ?? current.scoring.intense.basePoints)),
-            firstBloodBonus: Math.max(0, Number(body.scoring.intense?.firstBloodBonus ?? current.scoring.intense.firstBloodBonus)),
           },
         };
       }

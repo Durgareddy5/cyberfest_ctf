@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Chronos Foundry · Combinational Gate Netlist · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/chronos-foundry/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">CHRONOS FOUNDRY · GATES</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="cf3-shell">
+      <section class="cf-panel cf-panel-corners cf3-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="cf3-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-crimson">REV · HARD</span>
+              <span class="cf-pill">CHRONOS FOUNDRY</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Combinational Gate Netlist</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // GATES</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          Optical decapsulation recovered the die's combinational unlock block (<code>chronos_netlist.json</code>): a 32-bit input bus (<code>in_0</code> = LSB through <code>in_31</code> = MSB) feeding primitive boolean gates (<code>AND</code>, <code>OR</code>, <code>XOR</code>, <code>NAND</code>, <code>NOR</code>, <code>XNOR</code>) to drive 32 output pins (<code>outputWires[0..31]</code>), mixed with unreachable dead-logic decoy gates.
+        </p>
+        <div class="font-mono" style="margin-top:10px;font-size:0.78rem;color:var(--amber)">
+          ▸ Invert the combinational netlist to recover the unique 32-bit input word (<code>gateKey</code>) that drives the output pins to the exact target word below.
+        </div>
+
+        <div class="cf3-box">
+          <div class="stat-strip">
+            <div class="stat-card">
+              <span>TOTAL LOGIC GATES</span>
+              <strong id="gate-count">--</strong>
+            </div>
+            <div class="stat-card">
+              <span>BUS WIDTH</span>
+              <strong>32-BIT (LSB = in_0)</strong>
+            </div>
+            <div class="stat-card">
+              <span>TARGET OUTPUT WORD</span>
+              <strong id="gate-target" class="ice">--</strong>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+            <button type="button" id="btn-dl-netlist" class="cf-btn cf-ice-btn">⬇ Download chronos_netlist.json</button>
+          </div>
+
+          <form id="gate-probe-form" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+            <div style="flex:1;min-width:220px">
+              <label class="cf-label" for="gate-probe-in">Live Silicon Pin Probe (Test 32-bit Hex Input)</label>
+              <input type="text" id="gate-probe-in" class="cf-input mono" value="00000000" maxlength="10" autocomplete="off" spellcheck="false" required />
+            </div>
+            <button type="submit" id="gate-probe-btn" class="cf-btn cf-solid">Evaluate Pins</button>
+          </form>
+          <div id="gate-probe-out" class="font-mono muted" style="margin-top:10px;font-size:0.76rem;min-height:20px"></div>
+        </div>
+
+        <form id="gate-verify-form" style="margin-top:22px;display:flex;flex-direction:column;gap:12px">
+          <div>
+            <label class="cf-label" for="gate-key-input">Recovered 32-Bit Gate Preimage (8 hex)</label>
+            <input type="text" id="gate-key-input" class="cf-input mono" placeholder="8 lowercase hex chars" autocomplete="off" spellcheck="false" required />
+          </div>
+          <button type="submit" id="gate-verify-btn" class="cf-btn cf-ice-btn" style="align-self:flex-start">Verify Gate Preimage</button>
+        </form>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="next-gateway-mount"></div>
+      </section>
+
+      <aside class="cf3-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/chronos-foundry/gates.js"></script>
+</body>
+</html>

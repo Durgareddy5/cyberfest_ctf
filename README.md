@@ -7,7 +7,7 @@ Official offline national-level Capture The Flag platform for **CyberFest 2027**
 - **Backend:** Vercel Node.js Serverless Functions in `api/` (`api/team/*`, `api/admin/*`) using standard Web `Request` / `Response` handlers.
 - **Database:** Shared **Cloud Firestore** with `cyberfest.in` (`registrations`, `teamMembers`, `teams`, `scoreboard` + isolated `ctf*` collections).
 - **Auth:** Shared **Firebase Authentication** (**Google Sign-In only** — individual player accounts resolve automatically to their CTF team; Admins verified via `ADMIN_EMAILS`).
-- **Scoring:** Fixed points per tier (**Hard** ≥30m: `300 + 50 FB`, **Very Hard** ≥1h: `500 + 100 FB`, **Intense** ≥1h30m: `800 + 150 FB`) with immediate hint-penalty deduction (`teams.hintSpend`) and atomic Firestore Transaction First Blood arbitration. Flag format: `DDC{...}`.
+- **Scoring:** Fixed points per tier (**Easy** ≥30m: `300 + 50 FB`, **Medium** ≥1h: `500 + 100 FB`, **Hard** ≥1h30m: `800 + 150 FB`) with immediate hint-penalty deduction (`teams.hintSpend`) and atomic Firestore Transaction First Blood arbitration. Flag format: `DDC{...}`.
 
 ## Setup
 1. Install dependencies:

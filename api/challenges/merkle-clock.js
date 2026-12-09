@@ -191,7 +191,7 @@ export async function GET(request) {
       slug: CHALLENGE_SLUG,
       title: 'Merkle Clock',
       domain: 'CRYPTO',
-      difficulty: 'HARD',
+      difficulty: 'EASY',
       node,
       teamName: team.name,
       teamScore: team.score,

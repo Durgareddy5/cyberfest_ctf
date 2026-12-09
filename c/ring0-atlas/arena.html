@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Ring0 Atlas · Coalescing Heap Arena · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/ring0-atlas/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">RING0 ATLAS · ARENA</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="r0-shell">
+      <section class="cf-panel cf-panel-corners r0-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="r0-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-crimson">PWN · HARD</span>
+              <span class="cf-pill">RING0 ATLAS</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Coalescing Heap Arena</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // ARENA</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          Download <code>arena_ops.json</code> — a trace of 75 interleaved <code>ALLOC(id, size)</code> and <code>FREE(id)</code> calls executed on a contiguous <code>4096</code>-byte kernel heap arena starting as a single free block <code>[offset=0, size=4096]</code>.
+        </p>
+        <div class="font-mono" style="margin-top:10px;font-size:0.78rem;color:var(--amber)">
+          ▸ Simulate the exact first-fit splitting &amp; immediate bi-directional coalescing allocator below and report the final free-block count, largest free block size, and layout hash.
+        </div>
+
+        <div class="r0-box">
+          <button type="button" id="btn-dl-ops" class="cf-btn cf-ice-btn">⬇ Download arena_ops.json</button>
+          <pre class="mono-block" style="margin-top:14px">ALLOCATOR SPECIFICATION:
+  1. Block Size  : need = ceil((8 + requestedSize) / 16) * 16  (8B header + 16B alignment)
+  2. ALLOC(id,s) : First free block (lowest offset) with size >= need.
+                   If (blk.size - need) >= 16, split into [ALLOC: need][FREE: blk.size - need];
+                   else allocate the entire block without splitting.
+  3. FREE(id)    : Mark block FREE, immediately coalesce with adjacent FREE right neighbor and FREE left neighbor.
+  4. Layout Hash : descriptor = blocks.map(b => `${b.offset}:${b.size}:${b.free ? "F" : "A"}`).join(",")
+                   arenaLayoutHash = SHA256(descriptor)[:16]</pre>
+        </div>
+
+        <form id="arena-verify-form" style="margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+          <div style="width:170px">
+            <label class="cf-label" for="arena-free-cnt">Final Free Blocks</label>
+            <input type="number" id="arena-free-cnt" class="cf-input mono" min="0" required />
+          </div>
+          <div style="width:190px">
+            <label class="cf-label" for="arena-largest">Largest Free Block (B)</label>
+            <input type="number" id="arena-largest" class="cf-input mono" min="0" required />
+          </div>
+          <div style="flex:1;min-width:220px">
+            <label class="cf-label" for="arena-hash">Arena Layout SHA-256[:16]</label>
+            <input type="text" id="arena-hash" class="cf-input mono" placeholder="16 lowercase hex chars" autocomplete="off" spellcheck="false" required />
+          </div>
+          <button type="submit" id="arena-verify-btn" class="cf-btn cf-ice-btn">Verify Heap Layout</button>
+        </form>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="next-gateway-mount"></div>
+      </section>
+
+      <aside class="r0-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/ring0-atlas/arena.js"></script>
+</body>
+</html>

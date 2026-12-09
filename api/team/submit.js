@@ -189,7 +189,7 @@ export async function POST(request) {
         challengeId,
         challengeTitle: cData.title || challengeId,
         domain: cData.domain || 'web',
-        difficulty: cData.difficulty || 'hard',
+        difficulty: cData.difficulty || 'easy',
         solvedByUid: user.uid,
         solvedByEmail: user.email,
         solvedByName: user.name,

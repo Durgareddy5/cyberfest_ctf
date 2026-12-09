@@ -123,32 +123,32 @@
             <form id="scoring-form" style="display:flex;flex-direction:column;gap:14px">
               <div class="form-grid-2">
                 <div>
-                  <label class="cf-label">Hard Base Pts (≥30m)</label>
-                  <input type="number" id="sc-hard-base" class="cf-input mono" value="300" />
+                  <label class="cf-label">Easy Base Pts (≥30m)</label>
+                  <input type="number" id="sc-easy-base" class="cf-input mono" value="300" />
+                </div>
+                <div>
+                  <label class="cf-label">Easy First Blood Bonus</label>
+                  <input type="number" id="sc-easy-fb" class="cf-input mono" value="50" />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div>
+                  <label class="cf-label">Medium Base Pts (≥1h)</label>
+                  <input type="number" id="sc-med-base" class="cf-input mono" value="500" />
+                </div>
+                <div>
+                  <label class="cf-label">Medium First Blood Bonus</label>
+                  <input type="number" id="sc-med-fb" class="cf-input mono" value="100" />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div>
+                  <label class="cf-label">Hard Base Pts (≥1h30m)</label>
+                  <input type="number" id="sc-hard-base" class="cf-input mono" value="800" />
                 </div>
                 <div>
                   <label class="cf-label">Hard First Blood Bonus</label>
-                  <input type="number" id="sc-hard-fb" class="cf-input mono" value="50" />
-                </div>
-              </div>
-              <div class="form-grid-2">
-                <div>
-                  <label class="cf-label">Very Hard Base Pts (≥1h)</label>
-                  <input type="number" id="sc-vh-base" class="cf-input mono" value="500" />
-                </div>
-                <div>
-                  <label class="cf-label">Very Hard First Blood Bonus</label>
-                  <input type="number" id="sc-vh-fb" class="cf-input mono" value="100" />
-                </div>
-              </div>
-              <div class="form-grid-2">
-                <div>
-                  <label class="cf-label">Intense Base Pts (≥1h30m)</label>
-                  <input type="number" id="sc-int-base" class="cf-input mono" value="800" />
-                </div>
-                <div>
-                  <label class="cf-label">Intense First Blood Bonus</label>
-                  <input type="number" id="sc-int-fb" class="cf-input mono" value="150" />
+                  <input type="number" id="sc-hard-fb" class="cf-input mono" value="150" />
                 </div>
               </div>
               <button type="submit" class="cf-btn cf-solid" style="align-self:flex-start">Save Scoring &amp; Clock Config</button>
@@ -244,9 +244,9 @@
                 <div>
                   <label class="cf-label">Difficulty Tier</label>
                   <select id="cf-diff" class="cf-select mono">
-                    <option value="hard">HARD (≥30m · 300pts)</option>
-                    <option value="very_hard">VERY HARD (≥1h · 500pts)</option>
-                    <option value="intense">INTENSE (≥1h30m · 800pts)</option>
+                    <option value="easy">EASY (≥30m · 300pts)</option>
+                    <option value="medium">MEDIUM (≥1h · 500pts)</option>
+                    <option value="hard">HARD (≥1h30m · 800pts)</option>
                   </select>
                 </div>
                 <div>

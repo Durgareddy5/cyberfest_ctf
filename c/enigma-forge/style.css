@@ -1,0 +1,353 @@
+/* ==========================================================================
+   CyberFest 2027 CTF — Challenge 15 (Enigma Forge) Dedicated Stylesheet
+   ========================================================================== */
+
+.ef-shell {
+  flex: 1;
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: clamp(22px, 3vw, 38px) clamp(18px, 3vw, 40px) 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+.ef-main {
+  padding: clamp(24px, 3vw, 38px);
+  border-color: var(--ice-border);
+  min-height: calc(100vh - var(--nav-h) - 160px);
+  display: flex;
+  flex-direction: column;
+}
+
+.ef-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.mission-briefing {
+  margin-top: 18px;
+  font-size: 0.98rem;
+  color: var(--text-secondary);
+  line-height: 1.72;
+  max-width: 78ch;
+}
+
+.mission-briefing code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: rgba(134, 190, 206, 0.12);
+  color: var(--ice-bright);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.ef-instrument {
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--hairline);
+  background: radial-gradient(circle at 50% 0%, rgba(232, 197, 107, 0.06), rgba(6, 7, 9, 0.96) 72%);
+}
+
+.ef-hud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.ef-hud-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.ef-hud-readout strong {
+  color: var(--ice-bright);
+  font-weight: 600;
+}
+
+.ef-canvas-stage {
+  position: relative;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--ice-border);
+  background: #030508;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ef-canvas-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ef-controls-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ef-slider-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 200px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.ef-slider-group input[type='range'] {
+  flex: 1;
+  accent-color: var(--amber);
+  cursor: pointer;
+}
+
+/* Cipher Disk Ribbon (Node 1) */
+.ef-ribbon {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.ef-ribbon-cell {
+  width: 44px;
+  padding: 8px 0;
+  border-radius: 6px;
+  border: 1px solid var(--hairline);
+  background: #080a0f;
+  text-align: center;
+  font-family: var(--font-mono);
+}
+
+.ef-ribbon-cell.is-even { border-color: rgba(240, 180, 90, 0.35); }
+.ef-ribbon-cell.is-odd { border-color: rgba(134, 190, 206, 0.35); }
+
+.ef-ribbon-cell .c-raw {
+  display: block;
+  font-size: 0.62rem;
+  color: var(--text-muted);
+}
+
+.ef-ribbon-cell .c-dec {
+  display: block;
+  margin-top: 3px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* Tuning Fork Pads (Node 4) */
+.ef-fork-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ef-fork-btn {
+  padding: 11px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--hairline);
+  background: rgba(10, 13, 18, 0.94);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  cursor: pointer;
+  text-align: center;
+  transition: all var(--t-fast);
+}
+
+.ef-fork-btn span {
+  display: block;
+  font-size: 0.64rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.ef-fork-btn.is-active {
+  border-color: var(--ice);
+  background: var(--ice-dim);
+  color: var(--ice-bright);
+  box-shadow: 0 0 12px rgba(134, 190, 206, 0.18);
+}
+
+/* Probe Log */
+.ef-probe-log {
+  margin-top: 14px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: #040608;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.ef-probe-entry {
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  word-break: break-all;
+}
+
+.ef-probe-entry:last-child { border-bottom: none; }
+
+/* Planetary Gear Cranks (Node 6) */
+.ef-crank-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.ef-crank-card {
+  padding: 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(12, 14, 19, 0.94);
+  text-align: center;
+  font-family: var(--font-mono);
+}
+
+.ef-crank-btns {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ef-crank-btns button {
+  padding: 7px 14px;
+  border-radius: 5px;
+  border: 1px solid var(--hairline);
+  background: #080a0f;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.ef-crank-btns button:hover {
+  border-color: var(--amber-border);
+  background: rgba(240, 180, 90, 0.14);
+  color: var(--amber);
+}
+
+/* Visited Trail & Gateways */
+.visited-trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.trail-chip {
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hairline);
+  background: rgba(16, 17, 19, 0.82);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  transition: all var(--t-fast);
+}
+
+.trail-chip:hover { border-color: var(--ice-border); color: var(--text-primary); }
+.trail-chip.is-current { border-color: var(--ice); background: var(--ice-dim); color: var(--ice-bright); }
+
+.next-gateway {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--mint-border);
+  background: linear-gradient(135deg, rgba(92, 225, 184, 0.12), rgba(16, 17, 19, 0.92));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  animation: cfRise 0.3s var(--ease-out) both;
+}
+
+.flag-reveal-box {
+  margin-top: 22px;
+  padding: 26px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--gold-border);
+  background: linear-gradient(135deg, rgba(232, 197, 107, 0.14), rgba(16, 17, 19, 0.95));
+  text-align: center;
+}
+
+.flag-reveal-code {
+  margin: 14px 0;
+  padding: 14px 18px;
+  border-radius: var(--r-sm);
+  border: 1px dashed var(--gold-border);
+  background: rgba(6, 7, 9, 0.95);
+  font-family: var(--font-mono);
+  font-size: 1.16rem;
+  color: var(--gold);
+  user-select: all;
+  word-break: break-all;
+}
+
+/* Sidebar */
+.ef-side { display: flex; flex-direction: column; gap: 16px; }
+.side-card { padding: 20px; }
+.page-hint-box {
+  padding: 13px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(6, 7, 9, 0.82);
+  margin-top: 10px;
+}
+.page-hint-box.is-unlocked { border-color: var(--amber-border); background: rgba(240, 180, 90, 0.08); }
+.notebook-item {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(6, 7, 9, 0.78);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  margin-top: 8px;
+}
+
+@media (max-width: 1080px) {
+  .ef-shell,
+  .ef-crank-grid {
+    grid-template-columns: 1fr;
+  }
+  .ef-fork-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

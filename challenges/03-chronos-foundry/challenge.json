@@ -1,0 +1,74 @@
+{
+  "order": 3,
+  "slug": "chronos-foundry",
+  "title": "Chronos Foundry",
+  "domain": "rev",
+  "difficulty": "hard",
+  "estimatedMinutes": 95,
+  "basePoints": 800,
+  "firstBloodBonus": 150,
+  "author": "DDC Hardware & RE Team · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "chronos_foundry",
+  "isActive": true,
+  "tags": ["Ternary Reticle", "Gate Netlist", "Custom BootROM", "Power CPA", "GF(2^8)"],
+  "connectionInfo": "/c/chronos-foundry",
+  "distFiles": [],
+  "description": "An air-gapped silicon wafer attestation line inside Chronos Foundry froze mid-calibration. Bring the photolithography reticle to uniform zero-phase lock, reverse the silicon logic & BootROM artifacts uncovered along the foundry pipeline, and produce a verified die attestation certificate.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "Photolithography Reticle — Linear Algebra Hint",
+      "cost": 60,
+      "content": "Every sector operates modulo 3 (0 -> 1 -> 2 -> 0) and clicking a cell shifts a fixed local stencil by +1 (mod 3). Probe one interior sector to map your stencil, build the 16x16 incidence matrix A over GF(3), and solve A*x = -initialGrid (mod 3)."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "gates",
+      "label": "Combinational Gate Netlist — Reversal Strategy",
+      "cost": 70,
+      "content": "The netlist is a pure combinational DAG with 32 input pins and 32 output pins (plus unreachable dead-code gates). Encode each gate directly as a 1-bit BitVec constraint in Z3 (takes ~20 lines of Python and solves in <50ms), or recognize the 4-round 16-bit Feistel structure and invert it round-by-round."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "firmware",
+      "label": "Chronos-16 BootROM — ISA & Inversion Hint",
+      "cost": 80,
+      "content": "Each instruction is 32-bit little-endian: [op:8][rd:4][rs:4][imm16:16]. Unmask every 16-bit .rodata word by XORing with ((busMask << 8) | busMask). Use the live Silicon Probe on 0x11..0x14 (they are ROL16, odd MUL mod 2^16, nibble-swap, and XOR-with-ROL16(rs,5)), then invert every instruction backward from R0=R1=R2=R3=0."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "trace",
+      "label": "Power Trace CPA — Pearson Correlation Hint",
+      "cost": 90,
+      "content": "power_traces.bin begins with a 16-byte header ('CPAT', numTraces=48, keyBytes=8, numSamples=120), followed by 48 records of [8B plaintext][120 x int16LE power samples]. For each byte position b in 0..7 and each candidate key k in 0..255, compute the Pearson correlation between HW(AES_SBOX[pt[b] ^ k]) and sample column t across all 48 traces; the true key spikes to |r| > 0.85."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "sbox",
+      "label": "Galois Co-Processor — Unknown Polynomial & Faults",
+      "cost": 100,
+      "content": "There are exactly 30 irreducible polynomials of degree 8 over GF(2) (0x11b through 0x1f9). For each candidate polynomial P(x), pick random subsets of 7 points from the 24 samples, Lagrange-interpolate a degree-6 polynomial over GF(2)[x]/(P(x)), and check how many of the 24 points agree. Only the true P(x) yields a consensus of 20/24 points!"
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "die",
+      "label": "Silicon Die Attestation — Raw Key Bytes",
+      "cost": 100,
+      "content": "Pass the raw 32-byte binary SHA-256 digest (not a hex string!) as the HMAC-SHA256 key. Verify all hex strings are lowercase without '0x' prefixes: dieSerial (uppercase like CF27-XXXX), busMaskHex (2 hex), gateKeyHex (8 hex), bootPasscodeHex (16 hex), aesSubkeyHex (16 hex), polyHex (3 hex), polyDigestHex (8 hex)."
+    }
+  ]
+}

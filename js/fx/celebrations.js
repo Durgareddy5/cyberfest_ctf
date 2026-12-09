@@ -146,6 +146,203 @@ export function triggerFlagBurst(originEl, isFirstBlood = false) {
   requestAnimationFrame(step);
 }
 
+export function showConfirmDialog({
+  eyebrow = 'CONFIRM ACTION',
+  title = 'Are you sure?',
+  message = '',
+  detailLabel = '',
+  detailValue = '',
+  badge = '',
+  confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
+  tone = 'amber', // 'amber' | 'danger' | 'ice'
+} = {}) {
+  return new Promise((resolve) => {
+    const existing = document.getElementById('cf-confirm-overlay');
+    if (existing) existing.remove();
+
+    const confirmBtnClass =
+      tone === 'danger' ? 'cf-btn cf-btn-sm cf-danger' : tone === 'ice' ? 'cf-btn cf-btn-sm cf-ice-btn' : 'cf-btn cf-btn-sm cf-amber-btn';
+
+    const overlay = document.createElement('div');
+    overlay.id = 'cf-confirm-overlay';
+    overlay.className = 'cf-confirm-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.innerHTML = `
+      <div class="cf-confirm-dialog tone-${escapeHtml(tone)}">
+        <div class="cf-confirm-top">
+          <span class="cf-confirm-eyebrow">${escapeHtml(eyebrow)}</span>
+          ${badge ? `<span class="cf-confirm-badge">${escapeHtml(badge)}</span>` : ''}
+        </div>
+        <div class="cf-confirm-title">${escapeHtml(title)}</div>
+        ${message ? `<p class="cf-confirm-msg">${escapeHtml(message)}</p>` : ''}
+        ${
+          detailLabel || detailValue
+            ? `<div class="cf-confirm-detail"><span class="muted">${escapeHtml(detailLabel)}</span><strong>${escapeHtml(detailValue)}</strong></div>`
+            : ''
+        }
+        <div class="cf-confirm-actions">
+          <button type="button" class="cf-btn cf-btn-sm cf-ghost" data-dialog-cancel>${escapeHtml(cancelLabel)}</button>
+          <button type="button" class="${confirmBtnClass}" data-dialog-confirm>${escapeHtml(confirmLabel)}</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+    soundFX.click?.();
+
+    const cancelBtn = overlay.querySelector('[data-dialog-cancel]');
+    const confirmBtn = overlay.querySelector('[data-dialog-confirm]');
+
+    let settled = false;
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      document.removeEventListener('keydown', onKeyDown);
+      overlay.classList.remove('is-open');
+      setTimeout(() => overlay.remove(), 190);
+      resolve(result);
+    };
+
+    const onKeyDown = (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        finish(false);
+      }
+    };
+
+    cancelBtn.addEventListener('click', () => {
+      soundFX.click?.();
+      finish(false);
+    });
+    confirmBtn.addEventListener('click', () => {
+      soundFX.click?.();
+      finish(true);
+    });
+    overlay.addEventListener('click', (ev) => {
+      if (ev.target === overlay) finish(false);
+    });
+    document.addEventListener('keydown', onKeyDown);
+
+    requestAnimationFrame(() => {
+      overlay.classList.add('is-open');
+      confirmBtn.focus();
+    });
+  });
+}
+
+export function showPromptDialog({
+  eyebrow = 'INPUT REQUIRED',
+  title = 'Enter Value',
+  message = '',
+  badge = '',
+  fields = [{ name: 'value', label: 'Value', defaultValue: '', placeholder: '', type: 'text', required: true }],
+  confirmLabel = 'Submit',
+  cancelLabel = 'Cancel',
+  tone = 'ice', // 'ice' | 'amber' | 'danger'
+} = {}) {
+  return new Promise((resolve) => {
+    const existing = document.getElementById('cf-confirm-overlay');
+    if (existing) existing.remove();
+
+    const confirmBtnClass =
+      tone === 'danger' ? 'cf-btn cf-btn-sm cf-danger' : tone === 'amber' ? 'cf-btn cf-btn-sm cf-amber-btn' : 'cf-btn cf-btn-sm cf-ice-btn';
+
+    const fieldsHtml = fields
+      .map(
+        (f, i) => `
+        <div style="margin-top:${i === 0 ? 16 : 12}px">
+          <label class="cf-label" for="cf-prompt-field-${i}">${escapeHtml(f.label || f.name)}</label>
+          <input
+            id="cf-prompt-field-${i}"
+            name="${escapeHtml(f.name)}"
+            type="${escapeHtml(f.type || 'text')}"
+            class="cf-input mono"
+            value="${escapeHtml(f.defaultValue ?? '')}"
+            placeholder="${escapeHtml(f.placeholder || '')}"
+            autocomplete="off"
+            ${f.required !== false ? 'required' : ''}
+          />
+        </div>
+      `
+      )
+      .join('');
+
+    const overlay = document.createElement('div');
+    overlay.id = 'cf-confirm-overlay';
+    overlay.className = 'cf-confirm-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.innerHTML = `
+      <form class="cf-confirm-dialog tone-${escapeHtml(tone)}" data-prompt-form>
+        <div class="cf-confirm-top">
+          <span class="cf-confirm-eyebrow">${escapeHtml(eyebrow)}</span>
+          ${badge ? `<span class="cf-confirm-badge">${escapeHtml(badge)}</span>` : ''}
+        </div>
+        <div class="cf-confirm-title">${escapeHtml(title)}</div>
+        ${message ? `<p class="cf-confirm-msg">${escapeHtml(message)}</p>` : ''}
+        ${fieldsHtml}
+        <div class="cf-confirm-actions">
+          <button type="button" class="cf-btn cf-btn-sm cf-ghost" data-dialog-cancel>${escapeHtml(cancelLabel)}</button>
+          <button type="submit" class="${confirmBtnClass}" data-dialog-confirm>${escapeHtml(confirmLabel)}</button>
+        </div>
+      </form>
+    `;
+
+    document.body.appendChild(overlay);
+    soundFX.click?.();
+
+    const form = overlay.querySelector('[data-prompt-form]');
+    const cancelBtn = overlay.querySelector('[data-dialog-cancel]');
+    const firstInput = overlay.querySelector('input');
+
+    let settled = false;
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      document.removeEventListener('keydown', onKeyDown);
+      overlay.classList.remove('is-open');
+      setTimeout(() => overlay.remove(), 190);
+      resolve(result);
+    };
+
+    const onKeyDown = (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        finish(null);
+      }
+    };
+
+    cancelBtn.addEventListener('click', () => {
+      soundFX.click?.();
+      finish(null);
+    });
+    overlay.addEventListener('click', (ev) => {
+      if (ev.target === overlay) finish(null);
+    });
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      soundFX.click?.();
+      const out = {};
+      fields.forEach((f, i) => {
+        const el = overlay.querySelector(`#cf-prompt-field-${i}`);
+        out[f.name] = el ? el.value : '';
+      });
+      finish(out);
+    });
+    document.addEventListener('keydown', onKeyDown);
+
+    requestAnimationFrame(() => {
+      overlay.classList.add('is-open');
+      if (firstInput) {
+        firstInput.focus();
+        firstInput.select();
+      }
+    });
+  });
+}
+
 export function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')

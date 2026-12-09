@@ -91,11 +91,11 @@ export async function GET(request) {
       }
     }
 
-    // 4. Rapid consecutive solves on Very Hard / Intense challenges (<20s apart across different teams)
+    // 4. Rapid consecutive solves on Medium / Hard challenges (<20s apart across different teams)
     const solvesByChal = new Map();
     for (const doc of solvesSnap.docs) {
       const sv = doc.data();
-      if (sv.difficulty !== 'very_hard' && sv.difficulty !== 'intense') continue;
+      if (sv.difficulty !== 'medium' && sv.difficulty !== 'hard') continue;
       if (!solvesByChal.has(sv.challengeId)) solvesByChal.set(sv.challengeId, []);
       solvesByChal.get(sv.challengeId).push({
         teamName: sv.teamName || sv.teamId,
@@ -134,7 +134,7 @@ export async function GET(request) {
         id: doc.id,
         title: c.title || doc.id,
         domain: c.domain || 'web',
-        difficulty: c.difficulty || 'hard',
+        difficulty: c.difficulty || 'easy',
         isActive: Boolean(c.isActive),
         solveCount: Number(c.solveCount || 0),
         firstBloodTeamName: c.firstBloodTeamName || null,
