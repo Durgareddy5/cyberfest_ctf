@@ -208,7 +208,7 @@ function renderChallenges() {
         <article class="chal-card ${c.solved ? 'is-solved' : ''} ${isMyFb ? 'is-fb' : ''}" data-chal-id="${escapeHtml(c.id)}">
           <div class="chal-top">
             <span class="font-mono ice" style="font-size:0.72rem;letter-spacing:0.12em">${dom.code} // ${dom.short}</span>
-            <span class="cf-pill ${diff.cls}">${diff.label} · ${diff.est}</span>
+            <span class="cf-pill ${diff.cls}">${diff.label}</span>
           </div>
           <h3 class="chal-title">${escapeHtml(c.title)}</h3>
           <div class="chal-pts-row">
@@ -262,7 +262,7 @@ function openChallenge(chalId) {
 
   document.getElementById('drawer-badges').innerHTML = `
     <span class="cf-pill cf-pill-ice">${dom.code} · ${dom.name}</span>
-    <span class="cf-pill ${diff.cls}">${diff.label} · ${diff.est}</span>
+    <span class="cf-pill ${diff.cls}">${diff.label}</span>
     <span class="cf-pill">${c.effectivePoints} PTS</span>
     ${c.solved ? `<span class="cf-pill ${c.solveMeta?.isFirstBlood ? 'cf-pill-gold' : 'cf-pill-mint'}">${c.solveMeta?.isFirstBlood ? '⚡ FIRST BLOOD' : '✓ SOLVED'}</span>` : ''}
   `;

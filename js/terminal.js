@@ -103,7 +103,7 @@ export class ConclaveTerminal {
         this.print('HOST     ··· Digital Defence Club · CBIT Hyderabad (17.392° N, 78.317° E)');
         this.print('WINDOW   ··· 29–30 Jan 2027 · 3:30 PM Day 1 -> 9:00 AM Day 2 (17.5h)');
         this.print('DOMAINS  ··· Web · Crypto · Pwn · Rev · Forensics · Network · OSINT');
-        this.print('TIERS    ··· Easy (>=30m) · Medium (>=1h) · Hard (>=1h30m)');
+        this.print('TIERS    ··· Easy · Medium · Hard');
         this.print('FLAG FMT ··· DDC{...}', 'gold');
       } else {
         this.print(`cat: ${target}: No such file or directory`, 'crimson');
