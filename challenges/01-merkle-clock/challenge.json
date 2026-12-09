@@ -1,0 +1,74 @@
+{
+  "order": 1,
+  "slug": "merkle-clock",
+  "title": "Merkle Clock",
+  "domain": "crypto",
+  "difficulty": "hard",
+  "estimatedMinutes": 45,
+  "basePoints": 300,
+  "firstBloodBonus": 50,
+  "author": "Digital Defence Club · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "merkle_clock",
+  "isActive": true,
+  "tags": ["Telemetry", "DSP", "Bytecode", "Modular Math", "Consensus"],
+  "connectionInfo": "/c/merkle-clock",
+  "distFiles": [],
+  "description": "An undocumented campus telemetry beacon has gone silent behind a series of locked hardware nodes. Enter the ingress transducer, follow the signal trail wherever it leads, and recover your team's unique `DDC{...}` flag.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "Transducer Hint",
+      "cost": 30,
+      "content": "Probe prefixes one symbol at a time (0, 1, 2, 3). Resonance climbs strictly along the exact 6-symbol lock sequence and collapses below 10% the moment a wrong symbol is entered."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "lattice",
+      "label": "Optical Lattice Hint",
+      "cost": 30,
+      "content": "Hold Elevation near horizontal first, slowly sweep Azimuth until character strokes align horizontally, then fine-tune Elevation and Depth-Focus until Z-parallax collapses into crisp 5x7 dot-matrix hex characters."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "carrier",
+      "label": "Sub-Carrier Audio Hint",
+      "cost": 40,
+      "content": "Ignore the loud 440 Hz and 1180 Hz decoy tones. Inspect the spectrogram between 4000–5300 Hz: 4200 Hz = bit 0, 5100 Hz = bit 1, 40 ms per bit (640 samples at 16 kHz), starting after a 0.3s lead with sync byte 0xAB."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "vm",
+      "label": "Codec VM Hint",
+      "cost": 50,
+      "content": "Opcodes 0x11 and 0x24 load and XOR-unmask R1 (LFSR tap), R2 (custom CRC-32 polynomial), R3 (4-byte frame magic), and R5 (sequence XOR mask). Opcode 0x4A whitens the buffer with R0/R1 and 0x5E computes custom CRC-32 into R4."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "stream",
+      "label": "Telemetry Stream Hint",
+      "cost": 50,
+      "content": "Scan every byte offset (unaligned!) for your 4-byte R3 magic and keep only 72-byte candidates where customCRC32(frame[0..67], R2) == UInt32BE(frame[68..71]). Exactly 12 frames survive; de-whiten bytes [8..63] using Galois LFSR seed (r0 XOR (frameId * 0x0101)) and tap R1."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "vault",
+      "label": "Consensus Vault Hint",
+      "cost": 60,
+      "content": "Solve 6-equation subsets modulo p = 2^61 - 1 via Gaussian elimination (modular inverse = a^(p-2) mod p). The true 6-element vector satisfies exactly 10 of the 12 frames, isolating the 2 Byzantine frameIds. Remember to duplicate the odd 3rd node at Merkle tree level 1."
+    }
+  ]
+}

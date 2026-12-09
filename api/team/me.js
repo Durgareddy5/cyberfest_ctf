@@ -42,7 +42,7 @@ export async function GET(request) {
     const activeTeams = [];
     for (const doc of teamsSnap.docs) {
       const d = doc.data();
-      if (d.banned) continue;
+      if (d.banned || d.isAdminTeam) continue;
       activeTeams.push({
         id: doc.id,
         name: d.name || '',

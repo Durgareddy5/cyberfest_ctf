@@ -36,11 +36,11 @@ export async function GET() {
     const config = normalizeEventConfig(cfgSnap.exists ? cfgSnap.data() : null);
     const clock = computeEventClock(config);
 
-    // Map active (non-banned) teams
+    // Map active (non-banned, non-admin-playtest) teams
     const teamMap = new Map();
     for (const doc of teamsSnap.docs) {
       const d = doc.data();
-      if (d.banned) continue;
+      if (d.banned || d.isAdminTeam) continue;
       teamMap.set(doc.id, {
         id: doc.id,
         name: d.name || 'Unnamed Team',

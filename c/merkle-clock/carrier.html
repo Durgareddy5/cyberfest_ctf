@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Merkle Clock · Sub-Carrier Audio Lab · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/merkle-clock/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">MERKLE CLOCK · CARRIER</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="mission-fullscreen">
+      <section class="cf-panel cf-panel-corners mission-stage-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="mission-node-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-ice">CRYPTO · HARD</span>
+              <span class="cf-pill">MERKLE CLOCK</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Sub-Carrier Audio Lab</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // CARRIER</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          A noisy acoustic capture (<code>16 kHz</code>, mono 16-bit PCM) contains loud low-frequency decoys masking a quiet upper-band FSK data burst preceded by a 1-byte sync preamble (<code>0xAB</code>) and terminated by an XOR check byte. Download the capture, demodulate the hidden channel, and submit the 8-hex-char payload key.
+        </p>
+        <div class="font-mono" style="margin-top:10px;font-size:0.78rem;color:var(--amber)">
+          ▸ Retain the decoded 8-hex acoustic key.
+        </div>
+
+        <div class="mission-workspace">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+            <button type="button" id="btn-dl-wav" class="cf-btn cf-ice-btn">⬇ Download beacon_capture.wav</button>
+            <button type="button" id="btn-play-wav" class="cf-btn cf-ghost">▶ Play &amp; Live Spectrum</button>
+          </div>
+          <canvas id="audio-scope"></canvas>
+        </div>
+
+        <form id="carrier-verify-form" style="margin-top:22px;display:flex;flex-direction:column;gap:10px">
+          <label class="cf-label" for="carrier-answer">Verify Decoded 8-Hex Acoustic Key</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input type="text" id="carrier-answer" class="cf-input mono" placeholder="e.g. 9a4f2c10" style="flex:1;min-width:220px" autocomplete="off" required />
+            <button type="submit" id="carrier-verify-btn" class="cf-btn cf-ice-btn">Verify Key</button>
+          </div>
+        </form>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="next-gateway-mount"></div>
+      </section>
+
+      <aside class="mission-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/merkle-clock/carrier.js"></script>
+</body>
+</html>

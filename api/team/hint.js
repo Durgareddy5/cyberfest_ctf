@@ -20,7 +20,7 @@ export async function POST(request) {
 
     const cfgSnap = await db.collection('ctfConfig').doc('event').get();
     const event = computeEventClock(normalizeEventConfig(cfgSnap.exists ? cfgSnap.data() : null));
-    if (!event.canPlay) {
+    if (!event.canPlay && !user.isAdmin) {
       return errorResponse('Hints can only be unlocked while the CTF is live.', 403, 'EVENT_NOT_LIVE');
     }
 
@@ -91,15 +91,17 @@ export async function POST(request) {
         hintSpend: newHintSpend,
       });
 
-      tx.set(
-        scoreboardRef,
-        {
-          name: tData.name || team.name,
-          score: newScore,
-          solveCount: Number(tData.solveCount || 0),
-        },
-        { merge: true }
-      );
+      if (!tData.isAdminTeam) {
+        tx.set(
+          scoreboardRef,
+          {
+            name: tData.name || team.name,
+            score: newScore,
+            solveCount: Number(tData.solveCount || 0),
+          },
+          { merge: true }
+        );
+      }
 
       return {
         alreadyUnlocked: false,

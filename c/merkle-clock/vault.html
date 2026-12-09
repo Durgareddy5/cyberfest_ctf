@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Merkle Clock · Consensus Vault · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/merkle-clock/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">MERKLE CLOCK · VAULT</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="mission-fullscreen">
+      <section class="cf-panel cf-panel-corners mission-stage-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="mission-node-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-ice">CRYPTO · HARD</span>
+              <span class="cf-pill cf-pill-gold">CONSENSUS VAULT</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Consensus Vault</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // VAULT</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          Of your 12 de-whitened linear equations over the Mersenne prime field <code>p = 2^61 - 1</code>, exactly <strong>2 frames carry Byzantine RHS drift</strong> while 10 agree on a unique 6-element secret state vector <code>s[0..5]</code>. Recover <code>s[0..5]</code>, isolate the 2 faulty <code>frameId</code>s, and compute the salted SHA-256 Merkle root using your transducer key (<code>s1</code>) and optical glyph (<code>s2</code>).
+        </p>
+
+        <div class="mission-workspace">
+          <div class="cf-label">PRIME MODULUS (p = 2^61 - 1)</div>
+          <div class="hex-dump" id="vault-prime" style="margin-bottom:12px">Loading...</div>
+          <div class="cf-label">MERKLE COMMITMENT FORMULA</div>
+          <div class="hex-dump" id="vault-formula" style="white-space:pre-wrap">Loading...</div>
+        </div>
+
+        <form id="vault-form" style="margin-top:22px;display:flex;flex-direction:column;gap:12px">
+          <div class="cf-label">RECOVERED SECRET VECTOR s[0..5] (DECIMAL)</div>
+          <div class="vec-inputs">
+            <input type="text" id="v6-0" class="cf-input mono" placeholder="s[0]" required />
+            <input type="text" id="v6-1" class="cf-input mono" placeholder="s[1]" required />
+            <input type="text" id="v6-2" class="cf-input mono" placeholder="s[2]" required />
+            <input type="text" id="v6-3" class="cf-input mono" placeholder="s[3]" required />
+            <input type="text" id="v6-4" class="cf-input mono" placeholder="s[4]" required />
+            <input type="text" id="v6-5" class="cf-input mono" placeholder="s[5]" required />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <label class="cf-label" for="f6-0">Byzantine Faulty Frame ID #1</label>
+              <input type="number" id="f6-0" class="cf-input mono" min="0" max="11" required />
+            </div>
+            <div>
+              <label class="cf-label" for="f6-1">Byzantine Faulty Frame ID #2</label>
+              <input type="number" id="f6-1" class="cf-input mono" min="0" max="11" required />
+            </div>
+          </div>
+          <div>
+            <label class="cf-label" for="r6-root">Salted SHA-256 Merkle Root (64 hex)</label>
+            <input type="text" id="r6-root" class="cf-input mono" placeholder="64 lowercase hex chars" required />
+          </div>
+          <button type="submit" id="vault-submit" class="cf-btn cf-ice-btn" style="align-self:flex-start">Verify Consensus</button>
+        </form>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="flag-reveal-mount"></div>
+      </section>
+
+      <aside class="mission-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/merkle-clock/vault.js"></script>
+</body>
+</html>
