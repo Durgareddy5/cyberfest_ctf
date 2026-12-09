@@ -1,0 +1,74 @@
+{
+  "order": 18,
+  "slug": "echo-archive",
+  "title": "Echo Archive",
+  "domain": "forensics",
+  "difficulty": "easy",
+  "estimatedMinutes": 45,
+  "basePoints": 300,
+  "firstBloodBonus": 50,
+  "author": "DDC Digital Forensics & Signal Reconstruction Lab · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "echo_archive",
+  "isActive": true,
+  "tags": ["Bit-Plane Stego", "Acoustic Trilateration", "Magnetic Tape DSP", "Stereo Disparity", "Stream Forensics", "X-Ray Tomography"],
+  "connectionInfo": "/c/echo-archive",
+  "distFiles": [],
+  "description": "A cold-storage forensic archive sealed its acoustic evidence vault behind a differential bit-plane microscope, a clock-biased sub-floor sonar chamber, a distorted reel-to-reel magnetic tape, a random-dot stereo-disparity plate, an unmarked disk journal stream, and a 7x7 X-ray tomography scanner.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "Bit-Plane Microscope — Differential Carrier Hint",
+      "cost": 30,
+      "content": "No single bit-plane reveals the code because the lower planes (Bit 0 through Bit 3) share a random one-time noise carrier. Select a Primary Plane A in Bit 0–3 and sweep the Differential Mask B across Bit 0–3 until the carrier cancels out and 4 sharp characters emerge."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "sonar",
+      "label": "Acoustic Trilateration — Clock Bias Compensation Hint",
+      "cost": 35,
+      "content": "Drop 3 or 4 pings spread near the corners of the 16x16 chamber (for example (1,1), (14,2), (2,14), (14,13)). Then focus one channel at a time and drag its Turnaround Delay slider until all 4 echo rings intersect tightly on a single grid vertex — click that vertex to drop the beacon pin."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "tape",
+      "label": "Magnetic Tape Deck — Sync Chirp Alignment Hint",
+      "cost": 40,
+      "content": "Toggle FWD/REV and Capstan Speed until the diagonal sync chirp sits on the LEFT side of the scope sloping UPWARD from 400 Hz to 1600 Hz. Once locked, the 8 stepped bars to its right align cleanly onto tracks 0 through 7 (500 to 1550 Hz in 150 Hz steps)."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "anaglyph",
+      "label": "Stereo-Disparity Lab — Background Cancellation Hint",
+      "cost": 45,
+      "content": "Switch the comparator to XOR DIFFERENCE mode. Sweep Vertical Registration ΔY across -2 to +2 while scanning Horizontal Parallax ΔX from -10 to +10: at the exact registration offset, the entire random-dot background drops to solid black and 4 bright characters snap into focus."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "journal",
+      "label": "Forensic Disk Journal — Barrel-Rotator Differential Hint",
+      "cost": 50,
+      "content": "Each byte follows C[i] = (A * rol8(P[i] ^ K, (r0 + i) mod 8) + B) mod 256. Query 0000000000000000 and 0101010101010101: the single index i* where (out1[i*] - out0[i*]) is ODD has zero bit-rotation (so r0 = (8 - i*) mod 8 and ±A = diff). Probe single bit flips at i* (and 0x80 at i*+1) to recover K and B, then invert fs_journal.bin."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "tomography",
+      "label": "X-Ray Tomography Scanner — Coupled Projection Hint",
+      "cost": 55,
+      "content": "Rows 5 and 6 and both diagonal cell totals (main ↘ and anti ↙) were printed inside your decrypted fs_journal.bin. Use all 7 row runs, all 7 column runs, and the two diagonal counts to reconstruct the unique 7x7 dense-metal cross-section."
+    }
+  ]
+}

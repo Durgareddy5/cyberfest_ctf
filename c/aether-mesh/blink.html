@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Aether Mesh · Dual-Frame Blink Comparator · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/aether-mesh/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">AETHER MESH · BLINK</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="am-shell">
+      <section class="cf-panel cf-panel-corners am-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="am-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-crimson">NETWORK · HARD</span>
+              <span class="cf-pill">AETHER MESH</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Dual-Frame Blink Comparator</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // BLINK</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          Two consecutive optical packet captures suffered minor mechanical sensor jitter between exposures. Register Frame B onto Frame A using the micro-alignment controls below until the static background freezes and exposes the transient telemetry code.
+        </p>
+
+        <div class="am-instrument">
+          <div class="am-hud-bar">
+            <div class="am-hud-readout">
+              <span>FRAME B OFFSET: <strong id="hud-blink-off" class="ice">(0, 0)</strong></span>
+              <span>MODE: <strong id="hud-blink-mode" class="mint">BLINK A↔B</strong></span>
+            </div>
+            <div class="am-seg-group" id="blink-mode-grp">
+              <button type="button" class="am-seg-btn is-active" data-mode="blink">BLINK A↔B</button>
+              <button type="button" class="am-seg-btn" data-mode="diff">DIFF A⊕B</button>
+              <button type="button" class="am-seg-btn" data-mode="a">FRAME A</button>
+            </div>
+          </div>
+
+          <div class="am-canvas-stage" style="max-width:624px;margin:0 auto">
+            <canvas id="blink-canvas" width="624" height="240"></canvas>
+          </div>
+
+          <div class="am-controls-row" style="max-width:624px;margin:14px auto 0">
+            <div class="am-slider-group">
+              <span>SHIFT X <strong id="val-bx" class="ice">0</strong></span>
+              <input type="range" id="sl-bx" min="-8" max="8" step="1" value="0" />
+            </div>
+            <div class="am-slider-group">
+              <span>SHIFT Y <strong id="val-by" class="ice">0</strong></span>
+              <input type="range" id="sl-by" min="-6" max="6" step="1" value="0" />
+            </div>
+            <div class="am-slider-group" style="max-width:190px">
+              <span>HZ <strong id="val-bhz" class="amber">6</strong></span>
+              <input type="range" id="sl-bhz" min="2" max="12" step="1" value="6" />
+            </div>
+          </div>
+          <div class="font-mono muted" style="text-align:center;font-size:0.7rem;margin-top:8px">
+            USE ARROW KEYS FOR 1-PIXEL MICRO-ALIGNMENT OF FRAME B
+          </div>
+        </div>
+
+        <form id="blink-verify-form" style="margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+          <div style="width:240px">
+            <label class="cf-label" for="blink-code-in">Transient Telemetry Code</label>
+            <input type="text" id="blink-code-in" class="cf-input mono" maxlength="8" placeholder="4 characters" autocomplete="off" spellcheck="false" required />
+          </div>
+          <button type="submit" id="blink-verify-btn" class="cf-btn cf-ice-btn">Verify Blink Delta</button>
+        </form>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="next-gateway-mount"></div>
+      </section>
+
+      <aside class="am-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/aether-mesh/blink.js"></script>
+</body>
+</html>

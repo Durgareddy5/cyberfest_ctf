@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Prism Gateway · CSP Nonce State Recovery · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/prism-gateway/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">PRISM GATEWAY · PRNG</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="pg-shell">
+      <section class="cf-panel cf-panel-corners pg-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="pg-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-amber">WEB · MEDIUM</span>
+              <span class="cf-pill">PRISM GATEWAY</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">CSP Nonce State Recovery</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // PRNG</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          Prism's legacy edge worker issues 32-bit hex <code>Content-Security-Policy</code> script nonces from a 52-bit Linear Congruential Generator: <code>state_{k+1} = (state_k * A + C) mod 2^52</code>, emitting the upper 32 bits <code>nonce_k = (state_k &gt;&gt; 20) &amp; 0xFFFFFFFF</code>. Only response headers <code>seq 0..3</code> are logged in edge telemetry.
+        </p>
+        <div class="font-mono" style="margin-top:10px;font-size:0.78rem;color:var(--amber)">
+          ▸ Capture CSP samples <code>0..3</code>, recover the hidden 20-bit low state of the 52-bit LCG, and predict the exact concatenation <code>nonce_4 || nonce_5</code> (16 lowercase hex chars).
+        </div>
+
+        <div class="pg-box">
+          <div class="stat-strip">
+            <div class="stat-card">
+              <span>MODULUS</span>
+              <strong>2^52</strong>
+            </div>
+            <div class="stat-card">
+              <span>MULTIPLIER (A)</span>
+              <strong id="lcg-a" class="ice">--</strong>
+            </div>
+            <div class="stat-card">
+              <span>INC (C) / SHIFT</span>
+              <strong id="lcg-cs">--</strong>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+            <button type="button" id="btn-fetch-all" class="cf-btn cf-ice-btn">Capture Live CSP Headers (seq 0..3)</button>
+            <button type="button" id="btn-copy-csp" class="cf-btn cf-ghost" disabled>Copy Samples JSON</button>
+          </div>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>SEQ</th>
+                  <th>NONCE (32-BIT HEX)</th>
+                  <th>HTTP RESPONSE HEADER</th>
+                </tr>
+              </thead>
+              <tbody id="csp-tbody">
+                <tr><td colspan="3" class="muted">No CSP headers captured yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <form id="prng-verify-form" style="margin-top:22px;display:flex;flex-direction:column;gap:12px">
+          <div>
+            <label class="cf-label" for="prng-pred">Predicted Future Nonces nonce_4 || nonce_5 (16 hex)</label>
+            <input type="text" id="prng-pred" class="cf-input mono" placeholder="16 lowercase hex chars" autocomplete="off" spellcheck="false" required />
+          </div>
+          <button type="submit" id="prng-verify-btn" class="cf-btn cf-ice-btn" style="align-self:flex-start">Verify Nonce Prediction</button>
+        </form>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="next-gateway-mount"></div>
+      </section>
+
+      <aside class="pg-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/prism-gateway/prng.js"></script>
+</body>
+</html>

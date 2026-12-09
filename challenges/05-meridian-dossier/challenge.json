@@ -1,0 +1,74 @@
+{
+  "order": 5,
+  "slug": "meridian-dossier",
+  "title": "Meridian Dossier",
+  "domain": "osint",
+  "difficulty": "easy",
+  "estimatedMinutes": 45,
+  "basePoints": 300,
+  "firstBloodBonus": 50,
+  "author": "DDC Threat Intel & OSINT Team · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "meridian_dossier",
+  "isActive": true,
+  "tags": ["RDF Triangulation", "Solar Chronolocation", "RF TDOA", "CT/WHOIS Pivot", "AIS NMEA"],
+  "connectionInfo": "/c/meridian-dossier",
+  "distFiles": [],
+  "description": "Research vessel R/V Meridian-27 went dark in the Indian Ocean while transmitting fragmented telemetry across maritime radio, optical shadow logs, coastal VHF arrays, and public certificate infrastructure. Triangulate the vessel, pivot across its digital footprint, decode its raw AIS transponder stream, and seal the intelligence dossier.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "Naval RDF — True Bearing Conversion Hint",
+      "cost": 30,
+      "content": "Convert each station's magnetic bearing to true azimuth via trueDeg = (magneticBearingDeg + declinationDeg + 360) % 360. With +Y as North, the unit direction vector is (sin(trueRad), cos(trueRad)); intersect any two station rays (x_i + t*sin, y_i + t*cos) and verify with the third."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "solar",
+      "label": "Solar Chronolocation — Exact Equations Hint",
+      "cost": 30,
+      "content": "Solar altitude alpha = atan(mastHeightM / shadowLengthM) in degrees; zenith angle z = 90 - alpha. Since the shadow points due North, lat = solarDeclinationDeg + z. Convert solarNoonUtc to minutes M_utc; then lon = (720 - M_utc - equationOfTimeMin) / 4."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "tdoa",
+      "label": "RF TDOA — Isolating the Rogue Tower Hint",
+      "cost": 40,
+      "content": "For each of the 5 subsets of 4 towers, minimize sum_i ((hypot(x - x_i, y - y_i) / c - (t_i - t0))^2) over (x, y, t0). The 4 honest towers achieve near-zero residual (< 0.01 us), exposing the 1 excluded rogue tower and exact (emX, emY)."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "ctlog",
+      "label": "Intel Corpus — 4-Hop Pivot Chain Hint",
+      "cost": 40,
+      "content": "1) Find the domain in passiveDnsTxt containing 'mmsi=<vesselMmsi>'. 2) Find its spkiSha256 in ctLogs and locate the second domain sharing that exact spkiSha256. 3) Look up that shell domain in whoisRecords to get registrantHandle, then find the other domain with that same registrantHandle AND gridTag == gridCell. 4) Resolve its IP in passiveDnsA and match its /24 prefix in asnTable."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "ais",
+      "label": "AIS NMEA-0183 — 6-Bit Payload Decoding Hint",
+      "cost": 50,
+      "content": "First reject lines whose XOR checksum between '!' and '*' fails. Unarmor each payload char via v = ord(ch) - 48; if v > 40: v -= 8 (6 bits MSB-first). MsgType = bits[0:6], MMSI = bits[8:38]. For Type 1 matching vesselMmsi, decode signed 28b lon (bits[61:89])/600000 and 27b lat (bits[89:116])/600000 to pick the one near your solar fix, then read bits[149:168] as 5-hex radioHex. For Type 8 matching vesselMmsi, decode 6-bit AIS ASCII starting at bit 56."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "dossier",
+      "label": "Dossier Seal — Raw Key Digest Hint",
+      "cost": 50,
+      "content": "Pass the raw 32-byte binary SHA-256 digest of 'MERIDIAN:vesselMmsi:gridCell:rogueTower' as the HMAC-SHA256 key. Use plain integer digits for originAsn (no 'AS' prefix), uppercase voyageCode (VR-XXXXXX), and 5 lowercase hex chars for radioHex (no '0x')."
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Phantom Mesh · Jitter Timing Channel · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/phantom-mesh/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">PHANTOM MESH · TIMING</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="pm-shell">
+      <section class="cf-panel cf-panel-corners pm-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="pm-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-amber">NETWORK · MEDIUM</span>
+              <span class="cf-pill">PHANTOM MESH</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Jitter Timing Channel</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // TIMING</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          The switch exported <strong>780 microsecond-precision packet timestamps</strong> across multiple campus VLANs. Hidden strictly inside your assigned telemetry VLAN is a differential inter-arrival timing covert channel carrying a 6-byte frame (sync byte <code>0xD7</code> + 32-bit <code>sessionNonce</code> + 1-byte XOR check). Download <code>jitter_capture.csv</code>, isolate your VLAN's inter-arrival clusters, and submit the 8-hex-char <code>sessionNonce</code>.
+        </p>
+
+        <div class="pm-stage-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <button type="button" id="btn-dl-csv" class="cf-btn cf-ice-btn">⬇ Download jitter_capture.csv (780 rows)</button>
+            <span class="font-mono muted" style="font-size:0.74rem">PREVIEW: FIRST 24 PACKETS</span>
+          </div>
+          <div class="telemetry-table-wrap">
+            <table class="telemetry-table">
+              <thead>
+                <tr><th>SEQ</th><th>TS (μs)</th><th>VLAN</th><th>SRC IP</th><th>LEN</th></tr>
+              </thead>
+              <tbody id="timing-preview-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <form id="timing-verify-form" style="margin-top:22px;display:flex;flex-direction:column;gap:10px">
+          <label class="cf-label" for="timing-answer">Verify Decoded 8-Hex Session Nonce</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input type="text" id="timing-answer" class="cf-input mono" placeholder="e.g. 4c9a12f0" style="flex:1;min-width:220px" autocomplete="off" required />
+            <button type="submit" id="timing-verify-btn" class="cf-btn cf-ice-btn">Verify Nonce</button>
+          </div>
+        </form>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="next-gateway-mount"></div>
+      </section>
+
+      <aside class="pm-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/phantom-mesh/timing.js"></script>
+</body>
+</html>

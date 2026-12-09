@@ -110,7 +110,7 @@ await check('admin creates challenge with hashed flag & costed hint, and starts 
     title: 'Kernel Escape',
     slug: 'kernel-escape',
     domain: 'pwn',
-    difficulty: 'intense',
+    difficulty: 'hard',
     flag: 'DDC{kernel_owned_2027}',
     hints: [{ id: 'h1', label: 'Slab Hint', cost: 80, content: 'Spray msg_msg.' }],
   });

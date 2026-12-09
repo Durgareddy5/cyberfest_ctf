@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Solstice Relay · FHSS De-Hopper Receiver · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/solstice-relay/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">SOLSTICE RELAY · FHSS RECEIVER</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="sr-shell">
+      <section class="cf-panel cf-panel-corners sr-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="sr-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-ice">OSINT · MEDIUM</span>
+              <span class="cf-pill">SOLSTICE RELAY</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Wideband FHSS De-Hopper Receiver</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // FHSS</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          An intercepted 16-channel wideband burst (<code>fhss_intercept.wav</code>) spans 8 hop slots flooded with continuous decoy jammers. Tune the receiver's Initial Channel (<code>CH₀</code>) and Hop Stride (<code>ΔCH</code>) along <code>ch(t) = (CH₀ + t·ΔCH) mod 16</code> until all 8 slots track the pulsed carrier on the de-hopped baseband envelope, then count the discrete pulses (<code>1–4</code>) in each slot.
+        </p>
+
+        <div class="sr-instrument">
+          <div class="sr-hud-bar">
+            <div class="sr-hud-readout">
+              <span>INITIAL CH₀: <strong id="hud-ch0" class="ice">0</strong></span>
+              <span>HOP STRIDE ΔCH: <strong id="hud-stride" class="amber">+3</strong></span>
+              <span>TRACK: <strong id="hud-track" class="mint">--</strong></span>
+            </div>
+            <div class="sr-seg-group" id="fhss-stride-grp">
+              <button type="button" class="sr-seg-btn" data-stride="1">+1</button>
+              <button type="button" class="sr-seg-btn is-active" data-stride="3">+3</button>
+              <button type="button" class="sr-seg-btn" data-stride="5">+5</button>
+              <button type="button" class="sr-seg-btn" data-stride="7">+7</button>
+              <button type="button" class="sr-seg-btn" data-stride="9">+9</button>
+              <button type="button" class="sr-seg-btn" data-stride="11">+11</button>
+              <button type="button" class="sr-seg-btn" data-stride="13">+13</button>
+              <button type="button" class="sr-seg-btn" data-stride="15">+15</button>
+            </div>
+          </div>
+
+          <div class="sr-canvas-stage" style="margin-bottom:12px">
+            <canvas id="fhss-waterfall-canvas" width="760" height="250"></canvas>
+          </div>
+
+          <div class="sr-canvas-stage">
+            <canvas id="fhss-envelope-canvas" width="760" height="128"></canvas>
+          </div>
+
+          <div class="sr-controls-row">
+            <div class="sr-slider-group">
+              <span>INITIAL HOP CHANNEL CH₀ (0 – 15)</span>
+              <input type="range" id="sl-ch0" min="0" max="15" step="1" value="0" />
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button type="button" id="btn-play-dehop" class="cf-btn cf-btn-sm cf-ice-btn">▶ Play De-Hopped Audio</button>
+              <button type="button" id="btn-play-raw" class="cf-btn cf-btn-sm cf-ghost">▶ Raw Mix</button>
+              <button type="button" id="btn-dl-fhss" class="cf-btn cf-btn-sm cf-solid">⬇ Download fhss_intercept.wav</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="fhss-verify-form" style="margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+          <div style="width:260px">
+            <label class="cf-label" for="fhss-code-in">De-Hopped 8-Slot Pulse Counts</label>
+            <input type="text" id="fhss-code-in" class="cf-input mono" maxlength="12" placeholder="8 digits (1–4)" autocomplete="off" spellcheck="false" required />
+          </div>
+          <button type="submit" id="fhss-verify-btn" class="cf-btn cf-ice-btn">Verify FHSS Sequence</button>
+        </form>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="next-gateway-mount"></div>
+      </section>
+
+      <aside class="sr-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/solstice-relay/fhss.js"></script>
+</body>
+</html>

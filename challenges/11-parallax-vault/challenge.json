@@ -1,0 +1,74 @@
+{
+  "order": 11,
+  "slug": "parallax-vault",
+  "title": "Parallax Vault",
+  "domain": "forensics",
+  "difficulty": "hard",
+  "estimatedMinutes": 100,
+  "basePoints": 800,
+  "firstBloodBonus": 150,
+  "author": "DDC Perceptual Forensics & Signal Lab · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "parallax_vault",
+  "isActive": true,
+  "tags": ["3D Anamorphic", "Kinetic Noise", "Ray Optics", "Phase Cancellation", "Black-Box Probe", "Visual Crypto"],
+  "connectionInfo": "/c/parallax-vault",
+  "distFiles": [],
+  "description": "An optical-acoustical vault protects its seal without a single written specification. Orbit a depth-fractured starfield, separate moving figures from white noise, route a dual-laser cavity, cancel common-mode radio jamming, probe an unmarked hardware transducer, and align three visual-cryptography plates on a live optical lightbox.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "Anamorphic Starfield — Viewing Axis Hint",
+      "cost": 60,
+      "content": "Every glyph point was extruded deeply along a single secret viewing ray. Drag smoothly across both yaw and pitch — when the scattered cloud compresses along your line of sight, all 4 characters snap into focus simultaneously. If the letters look mirrored, spin 180 degrees around."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "kinetic",
+      "label": "Kinetic Strobe Field — Figure-Ground Separation Hint",
+      "cost": 70,
+      "content": "Both foreground and background are pure 50/50 random noise — a still frame carries zero visible signal. Increase the relative drift speed slider so pixels inside the glyph move opposite to the background; relax your gaze at the center of the canvas at 60 FPS."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "optics",
+      "label": "Dual-Beam Optics Bench — Shared Corridor Hint",
+      "cost": 80,
+      "content": "Each mount cycles through three states: '/', '\\', and transparent glass. Trace backward from each receiver toward its emitter; mounts sitting at the intersection of both beams must be set to transparent glass so both rays pass cleanly through."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "signal",
+      "label": "Phase-Locked Audio Deck — Differential Extraction Hint",
+      "cost": 90,
+      "content": "The broadband static and decoy tone are identical (in-phase) on both stereo channels, while the hidden Morse carrier is inverted on the right channel (+S on L, -S on R). Switch the phase matrix to L - R to cancel the jamming completely, then tune the bandpass filter onto the lone spike on the FFT spectrum."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "probe",
+      "label": "Hardware Transducer — Differential Probe Hint",
+      "cost": 100,
+      "content": "Send 00000000 first to read the 4-byte output XOR mask. Next send 01000000, 00010000, 00000100, 00000001 and XOR each output with the mask: each single lit bit reveals both the byte permutation and per-lane bit rotation. Finally test an 8-byte probe (0000000000000000) to observe CBC XOR-chaining between 4-byte blocks."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "lightbox",
+      "label": "Tri-Plate Optical Lightbox — Calibration Alignment Hint",
+      "cost": 100,
+      "content": "The decrypted specimen.bin contains exact calibration values: PLATE_ALPHA_ROT, PLATE_ALPHA_SHIFT (dx, dy), and PLATE_BETA_SHIFT (dx, dy). Rotate Plate Alpha to that angle and dial or drag Plates Alpha and Beta to those exact pixel offsets — the three noise plates XOR-cancel into 4 crisp glowing characters."
+    }
+  ]
+}

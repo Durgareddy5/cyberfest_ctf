@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Prism Gateway · HTTP/2 HPACK Stream · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/prism-gateway/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">PRISM GATEWAY · HPACK</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="pg-shell">
+      <section class="cf-panel cf-panel-corners pg-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="pg-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-amber">WEB · MEDIUM</span>
+              <span class="cf-pill">PRISM GATEWAY</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">HTTP/2 HPACK Stream</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // HPACK</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          Download <code>h2_capture.bin</code> — a raw RFC 7540 HTTP/2 multiplexed binary connection capture carrying interleaved tenant streams. Later <code>HEADERS</code> frames compress your tenant header via RFC 7541 <strong>HPACK Dynamic Table</strong> indices (starting at index <code>62</code>) whose offsets shift as decoy streams insert new headers.
+        </p>
+        <div class="font-mono" style="margin-top:10px;font-size:0.78rem;color:var(--amber)">
+          ▸ Decode all <code>HEADERS</code> frames in order, filter strictly to streams carrying your <code>edgeTenant</code>, concatenate <code>x-shard-0 || x-shard-1 || x-shard-2 || x-shard-3</code> (8 bytes), and XOR with <code>headerSalt || headerSalt</code> to obtain <code>hpackToken</code>.
+        </div>
+
+        <div class="pg-box">
+          <button type="button" id="btn-dl-h2" class="cf-btn cf-ice-btn">⬇ Download h2_capture.bin</button>
+          <pre class="mono-block" style="margin-top:14px">RFC 7540 / 7541 CAPTURE FORMAT:
+  Preface (24B) : "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
+  Frame Hdr (9B): [0..2] uint24BE length | [3] type (0x01=HEADERS) | [4] flags | [5..8] uint31BE streamId
+  HPACK Block   : 0x80+ Indexed Header (62 = newest Dynamic Table entry)
+                  0x40  Literal Header with Incremental Indexing (plain UTF-8 strings, H=0)</pre>
+        </div>
+
+        <form id="hpack-verify-form" style="margin-top:22px;display:flex;flex-direction:column;gap:12px">
+          <div>
+            <label class="cf-label" for="hpack-token">Unmasked 64-Bit HPACK Token (16 hex)</label>
+            <input type="text" id="hpack-token" class="cf-input mono" placeholder="16 lowercase hex chars" autocomplete="off" spellcheck="false" required />
+          </div>
+          <button type="submit" id="hpack-verify-btn" class="cf-btn cf-ice-btn" style="align-self:flex-start">Verify HPACK Token</button>
+        </form>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="next-gateway-mount"></div>
+      </section>
+
+      <aside class="pg-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/prism-gateway/hpack.js"></script>
+</body>
+</html>

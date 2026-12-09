@@ -1,0 +1,222 @@
+/* ==========================================================================
+   CyberFest 2027 CTF — Challenge 08 (Elliptic Oracle) Dedicated Stylesheet
+   ========================================================================== */
+
+.eo-shell {
+  flex: 1;
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: clamp(22px, 3vw, 38px) clamp(18px, 3vw, 40px) 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+.eo-main {
+  padding: clamp(24px, 3vw, 38px);
+  border-color: var(--ice-border);
+  min-height: calc(100vh - var(--nav-h) - 160px);
+  display: flex;
+  flex-direction: column;
+}
+
+.eo-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.mission-briefing {
+  margin-top: 18px;
+  font-size: 0.98rem;
+  color: var(--text-secondary);
+  line-height: 1.72;
+  max-width: 78ch;
+}
+
+.mission-briefing code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: rgba(134, 190, 206, 0.12);
+  color: var(--ice-bright);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.eo-box {
+  margin-top: 22px;
+  padding: 22px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--hairline);
+  background: rgba(6, 7, 9, 0.88);
+}
+
+.visited-trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.trail-chip {
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hairline);
+  background: rgba(16, 17, 19, 0.82);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  transition: all var(--t-fast);
+}
+
+.trail-chip:hover { border-color: var(--ice-border); color: var(--text-primary); }
+.trail-chip.is-current { border-color: var(--ice); background: var(--ice-dim); color: var(--ice-bright); }
+
+/* Node 1: 3x3 Hill Matrix Scratchpad */
+.hill-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.hill-card {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(16, 17, 19, 0.84);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mat3-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mat3-input {
+  text-align: center;
+  padding: 8px 6px !important;
+}
+
+/* Tables & Monospace Blocks */
+.data-table-wrap {
+  max-height: 300px;
+  overflow: auto;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  margin-top: 14px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+}
+
+.data-table th {
+  position: sticky;
+  top: 0;
+  background: #0d0f13;
+  color: var(--text-muted);
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.data-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid rgba(240, 240, 235, 0.05);
+  color: var(--text-secondary);
+  word-break: break-all;
+}
+
+.mono-block {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.65;
+  color: var(--ice-bright);
+  background: #040507;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  padding: 14px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.next-gateway {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--mint-border);
+  background: linear-gradient(135deg, rgba(92, 225, 184, 0.12), rgba(16, 17, 19, 0.92));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  animation: cfRise 0.3s var(--ease-out) both;
+}
+
+.flag-reveal-box {
+  margin-top: 22px;
+  padding: 26px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--gold-border);
+  background: linear-gradient(135deg, rgba(232, 197, 107, 0.14), rgba(16, 17, 19, 0.95));
+  text-align: center;
+}
+
+.flag-reveal-code {
+  margin: 14px 0;
+  padding: 14px 18px;
+  border-radius: var(--r-sm);
+  border: 1px dashed var(--gold-border);
+  background: rgba(6, 7, 9, 0.95);
+  font-family: var(--font-mono);
+  font-size: 1.16rem;
+  color: var(--gold);
+  user-select: all;
+  word-break: break-all;
+}
+
+/* Sidebar */
+.eo-side { display: flex; flex-direction: column; gap: 16px; }
+.side-card { padding: 20px; }
+.page-hint-box {
+  padding: 13px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(6, 7, 9, 0.82);
+  margin-top: 10px;
+}
+.page-hint-box.is-unlocked { border-color: var(--amber-border); background: rgba(240, 180, 90, 0.08); }
+.notebook-item {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(6, 7, 9, 0.78);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  margin-top: 8px;
+}
+
+@media (max-width: 1020px) {
+  .eo-shell,
+  .hill-grid {
+    grid-template-columns: 1fr;
+  }
+}

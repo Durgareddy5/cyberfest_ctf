@@ -1,0 +1,74 @@
+{
+  "order": 17,
+  "slug": "automaton-vault",
+  "title": "Automaton Vault",
+  "domain": "rev",
+  "difficulty": "easy",
+  "estimatedMinutes": 50,
+  "basePoints": 300,
+  "firstBloodBonus": 50,
+  "author": "DDC Automata & Virtual Machine Lab · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "automaton_vault",
+  "isActive": true,
+  "tags": ["Margolus Automaton", "Stack VM", "DTMF Telecom", "Dihedral Tiles", "Accumulator ROM", "Lights-Out GF2"],
+  "connectionInfo": "/c/automaton-vault",
+  "distFiles": [],
+  "description": "A deterministic state-machine foundry sealed its compiler vault behind a reversible 2D Margolus block automaton, a stack-machine tape assembler, a telephone DTMF keypad intercept, a fractured dihedral plaque, an unmarked accumulator ROM, and a coupled 5x5 Lights-Out matrix.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "Margolus Lattice Rewind — Rule Selection Hint",
+      "cost": 30,
+      "content": "Try each of the three reversible Margolus block rules (CW, CCW, PARITY) while scrubbing the Reverse Steps slider from 0 to 24. At the exact rule and even step count, all scattered pixels collapse instantaneously into 4 crisp characters."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "stack",
+      "label": "Stack-Machine Tape — Depth-1 Constraint Hint",
+      "cost": 35,
+      "content": "You start with 2 numbers on the stack and must finish with exactly 1 number after 5 opcodes. That means your 5-opcode tape needs either (1 binary op ADD/SUB + 4 unary/SWAP ops) or (2 binary ops + 1 DUP + 2 unary/SWAP ops)."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "dtmf",
+      "label": "DTMF Keypad Intercept — Row x Column Tone Hint",
+      "cost": 40,
+      "content": "Play or inspect the 6-burst DTMF energy matrix: each keypress lights up exactly one Row frequency (697, 770, 852, 941 Hz) and one Column frequency (1209, 1336, 1477 Hz) corresponding directly to its row and column on a standard 12-key phone pad."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "mirror",
+      "label": "Dihedral Quadrant Plaque — Frame Anchor Hint",
+      "cost": 45,
+      "content": "Align the outer 2-pixel border of each 32x32 tile to form one continuous square frame with the small solid 4x4 anchor square tucked into the top-left corner (Q0). Use Flip H if any character looks mirrored."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "bytecode",
+      "label": "Unmarked VM ROM — Bit-Sign XOR Recovery Hint",
+      "cost": 50,
+      "content": "Send 000000: out[1] - out[0] mod 256 gives stepConst directly. Next probe single bytes 01, 02, 04, 08, 10, 20, 40, 80 and compare (out(2^b) - out(0)) mod 256: if it equals +2^b then bit b of xorKey is 0; if it equals -2^b then bit b of xorKey is 1! Finally seedByte = (out(0) - xorKey) & 0xFF."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "matrix",
+      "label": "Lights-Out Automaton Matrix — Row Chasing Hint",
+      "cost": 55,
+      "content": "Compare your current 5x5 matrix against ROW0..ROW4 decoded from vm_rom.bin (1 = lit, 0 = dark). Clicking any cell flips itself plus its 4 orthogonal neighbors (clicking twice cancels out). Work top-to-bottom or solve the 25x25 linear system over GF(2) to match all 5 rows."
+    }
+  ]
+}

@@ -113,7 +113,7 @@ export async function GET(request) {
           slug: c.slug || doc.id,
           title: c.title || 'Untitled Challenge',
           domain: c.domain || 'web',
-          difficulty: c.difficulty || 'hard',
+          difficulty: c.difficulty || 'easy',
           estimatedMinutes: Number(c.estimatedMinutes ?? defaults.estimatedMinutes),
           basePoints,
           firstBloodBonus,

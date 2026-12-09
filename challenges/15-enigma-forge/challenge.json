@@ -1,0 +1,74 @@
+{
+  "order": 15,
+  "slug": "enigma-forge",
+  "title": "Enigma Forge",
+  "domain": "crypto",
+  "difficulty": "easy",
+  "estimatedMinutes": 50,
+  "basePoints": 300,
+  "firstBloodBonus": 50,
+  "author": "DDC Applied Cryptography & Cipher Machines Lab · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "enigma_forge",
+  "isActive": true,
+  "tags": ["Cipher Disk", "Malus Polarizer", "Steckerbrett", "Harmonic Chord", "2-Round Feistel", "Planetary Gears"],
+  "connectionInfo": "/c/enigma-forge",
+  "distFiles": [],
+  "description": "A mechanical cryptographic forge sealed its master key behind a concentric dual-rotor cipher disk, a Malus polarization plate, an 8-socket Steckerbrett switchboard, a polyphonic crystal chord, an unmarked block oracle, and a coupled epicyclic planetary gear vault.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "Concentric Brass Cipher Disk — Even/Odd Crib Hint",
+      "cost": 30,
+      "content": "Rotor A controls the even-indexed characters (0, 2, 4, 6, 8) and Rotor B controls the odd-indexed characters (1, 3, 5, 7). Spin Rotor A alone until positions 0, 2, 4 spell F _ R _ E, then spin Rotor B alone until positions 1, 3 complete the word FORGE — the last 4 letters are your code."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "polarizer",
+      "label": "Malus Optical Polarizer — Extinction Angle Hint",
+      "cost": 35,
+      "content": "Every pixel transmits light according to Malus's Law cos^2(theta - alpha). Rotate the polarizing wheel away from the initial decoy angle until the background drops completely to pitch black — at that exact angle, the bracketed 4-character target blazes at 100% brightness."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "plugboard",
+      "label": "Steckerbrett Switchboard — Pair Swap Deduction Hint",
+      "cost": 40,
+      "content": "Hold two cables fixed and swap the endpoints of the other two cables, pulsing Continuity after each change. Whenever the matched count rises by +1 or +2, you have discovered true pairs; lock them and deduce the remaining sockets."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "chord",
+      "label": "Crystal Harmonic Chord Bench — Spectral Peak Alignment Hint",
+      "cost": 45,
+      "content": "Click Sound Vault Chord to capture its amber FFT spectrum showing 4 tall frequency spikes. Toggle the 10 crystal tuning forks (F0..F9) until the 4 cyan reference markers line up directly beneath the 4 amber peaks."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "forge",
+      "label": "Forge Block Oracle — 2-Round Feistel Key Recovery Hint",
+      "cost": 50,
+      "content": "Query 00000000: the left 16-bit half of the output equals K1 directly, and the right 16-bit half equals (K1 + K2) mod 65536! Verify with 00010000 and 00000001 that each round does (L', R') = (R, L ^ ((R + K) & 0xFFFF)), then invert all 4-byte blocks of forge_key.blk."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "gears",
+      "label": "Epicyclic Planetary Gear Vault — Coupled Matrix Hint",
+      "cost": 55,
+      "content": "Click each of the 3 cranks once (+1) and note how many teeth Gears A, B, and C advance to read the 3x3 coupling matrix M. Solve M * [c1, c2, c3]^T == (GEAR_TARGET - initPos) mod 12 (since det(M) = +/-1, a unique solution always exists!) and turn each crank to match GEAR_TARGET."
+    }
+  ]
+}

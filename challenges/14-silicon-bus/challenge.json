@@ -1,0 +1,74 @@
+{
+  "order": 14,
+  "slug": "silicon-bus",
+  "title": "Silicon Bus",
+  "domain": "pwn",
+  "difficulty": "medium",
+  "estimatedMinutes": 80,
+  "basePoints": 500,
+  "firstBloodBonus": 100,
+  "author": "DDC Low-Level Systems & Hardware Lab · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "silicon_bus",
+  "isActive": true,
+  "tags": ["Logic Analyzer", "Combinational Gates", "IR Die Probe", "Micro-ALU", "JTAG Scrambler", "2-Layer PCB"],
+  "connectionInfo": "/c/silicon-bus",
+  "distFiles": [],
+  "description": "A bare-metal silicon debug die locked its boot fuses behind a 4-channel logic analyzer capture, a combinational logic breadboard, an infrared die microscope, a non-commutative micro-ALU pipeline, an unmarked JTAG scrambler, and a two-layer PCB jumper board.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "Logic Analyzer Bus Capture — Clock Alignment Hint",
+      "cost": 45,
+      "content": "Watch the CS line to determine whether the active burst is LOW or HIGH, then toggle Clock Edge (Rising vs Falling), Lane Order (D1:D0 vs D0:D1), and Frame Slip (0..7 ticks) until the 28x7 diagnostic LED matrix snaps into 4 clear alphanumeric characters."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "gates",
+      "label": "Silicon Gate Breadboard — Backward Trace Hint",
+      "cost": 55,
+      "content": "Every Layer-2 output gate is a NOR gate, which outputs HIGH (1) ONLY when BOTH of its Layer-1 inputs are LOW (0). Force all six Layer-1 gates (G0..G5) to 0 simultaneously — G0..G4 link pairs of switches via XOR/XNOR, while G5 pins down the exact polarity."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "thermal",
+      "label": "Infrared Die Microscope — Power Rail Sweep Hint",
+      "cost": 60,
+      "content": "Each of the 4 power rails (VDD_0 through VDD_3) energizes exactly one hidden thermal hot-spot on the die. Sweep the circular IR lens across the entire die under each rail and read the glowing character plus its 1-to-4 pin-dot order indicator beneath it."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "registers",
+      "label": "Micro-ALU Pipeline — Dependency Hint",
+      "cost": 65,
+      "content": "Notice which instructions modify R3 (only SUB R3, R2) and R2 (only XOR R2, R0). Use the target R3 and R2 hex values to narrow down the exact relative order of ADD/XOR/ROTL on R0 and R1, or trace backward from the halted registers."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "jtag",
+      "label": "JTAG Boundary-Scan — CFB Feedback Hint",
+      "cost": 75,
+      "content": "Send 0000 (2 zero bytes): C0 = R ^ ivByte and C1 = R ^ C0, so R = C0 ^ C1 and ivByte = C0 ^ R! Next probe 01 and 02, XOR each with ivByte, and find the single bit-rotation r (0..7) where rotr8(C(k)^iv, r) increases by +1 mod 256. That gives rot and addKey = rotr8(R, rot)."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "pcb",
+      "label": "Dual-Layer PCB Jumper Board — Via Crossing Hint",
+      "cost": 80,
+      "content": "Route the netlist decoded from boot_fuse.rom (NET_A through NET_D). Since the pinout crosses, route one non-crossing subset on Top Copper (L0) and drop the crossing nets down through the column-1 vias onto Bottom Copper (L1), cross cleanly underneath, and rise back up through column-5 vias to their Top target pads."
+    }
+  ]
+}

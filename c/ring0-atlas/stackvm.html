@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>Ring0 Atlas · Stack-VM Micro-Op Chain · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/ring0-atlas/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">RING0 ATLAS · STACKVM</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="r0-shell">
+      <section class="cf-panel cf-panel-corners r0-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="r0-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-crimson">PWN · HARD</span>
+              <span class="cf-pill">RING0 ATLAS</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Stack-VM Micro-Op Chain</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // STACKVM</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          The hypervisor's micro-sequencer initializes three 16-bit registers <code>(R0, R1, R2)</code> and executes a fixed-length chain of <strong>6 micro-ops</strong> chosen from the read-only catalog <code>G0</code>–<code>G7</code> (repetitions allowed). Synthesize an exact length-6 sequence that drives the register file to the target state below.
+        </p>
+        <div class="font-mono" style="margin-top:10px;font-size:0.78rem;color:var(--amber)">
+          ▸ Step through micro-ops interactively below or export the VM spec JSON to run a state-space / meet-in-the-middle search.
+        </div>
+
+        <div class="r0-box">
+          <div class="stat-strip">
+            <div class="stat-card">
+              <span>INITIAL (R0, R1, R2)</span>
+              <strong id="vm-init" class="ice">--</strong>
+            </div>
+            <div class="stat-card">
+              <span>LIVE REGISTER FILE</span>
+              <strong id="vm-live">--</strong>
+            </div>
+            <div class="stat-card">
+              <span>TARGET (R0, R1, R2)</span>
+              <strong id="vm-target" class="mint">--</strong>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+            <span class="eyebrow">6-STEP MICRO-OP CHAIN (CLICK FILLED SLOT TO REMOVE)</span>
+            <div style="display:flex;gap:8px">
+              <button type="button" id="btn-clear-vm" class="cf-btn cf-btn-sm cf-solid">Clear Chain</button>
+              <button type="button" id="btn-copy-vm" class="cf-btn cf-btn-sm cf-ghost">Copy VM Spec JSON</button>
+            </div>
+          </div>
+
+          <div id="vm-slots" class="vm-slots"></div>
+
+          <div class="eyebrow" style="margin-top:18px">READ-ONLY MICRO-OP CATALOG (CLICK TO APPEND)</div>
+          <div id="vm-gadgets" class="gadget-grid"></div>
+
+          <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+            <button type="button" id="btn-verify-vm" class="cf-btn cf-ice-btn">Verify 6-Op Chain</button>
+            <input type="text" id="vm-quick-chain" class="cf-input mono" style="max-width:280px" placeholder="Or paste: G3,G0,G7,G2,G5,G4" />
+            <button type="button" id="btn-apply-chain" class="cf-btn cf-btn-sm cf-solid">Apply Chain</button>
+          </div>
+        </div>
+
+        <div id="node-feedback" class="font-mono" style="margin-top:14px;font-size:0.82rem;min-height:22px"></div>
+        <div id="next-gateway-mount"></div>
+      </section>
+
+      <aside class="r0-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/ring0-atlas/stackvm.js"></script>
+</body>
+</html>

@@ -1,0 +1,464 @@
+/* ==========================================================================
+   CyberFest 2027 CTF — Challenge 19 (Solstice Relay) Dedicated Stylesheet
+   ========================================================================== */
+
+.sr-shell {
+  flex: 1;
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: clamp(22px, 3vw, 38px) clamp(18px, 3vw, 40px) 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+.sr-main {
+  padding: clamp(24px, 3vw, 38px);
+  border-color: var(--ice-border);
+  min-height: calc(100vh - var(--nav-h) - 160px);
+  display: flex;
+  flex-direction: column;
+}
+
+.sr-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.mission-briefing {
+  margin-top: 18px;
+  font-size: 0.98rem;
+  color: var(--text-secondary);
+  line-height: 1.72;
+  max-width: 78ch;
+}
+
+.mission-briefing code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: rgba(134, 190, 206, 0.12);
+  color: var(--ice-bright);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.sr-instrument {
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--hairline);
+  background: radial-gradient(circle at 50% 0%, rgba(240, 180, 90, 0.06), rgba(6, 7, 9, 0.97) 72%);
+}
+
+.sr-hud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.sr-hud-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.sr-hud-readout strong {
+  color: var(--ice-bright);
+  font-weight: 600;
+}
+
+.sr-canvas-stage {
+  position: relative;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--ice-border);
+  background: #030508;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sr-canvas-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sr-controls-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sr-seg-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(6, 7, 9, 0.9);
+  overflow: hidden;
+}
+
+.sr-seg-btn {
+  padding: 7px 11px;
+  border: none;
+  border-right: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+
+.sr-seg-btn:last-child { border-right: none; }
+.sr-seg-btn:hover { background: rgba(134, 190, 206, 0.1); color: var(--text-primary); }
+.sr-seg-btn.is-active {
+  background: var(--ice-dim);
+  color: var(--ice-bright);
+  box-shadow: inset 0 -2px 0 var(--ice);
+}
+
+.sr-slider-group {
+  flex: 1;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.sr-slider-group input[type='range'] {
+  width: 100%;
+  accent-color: var(--ice);
+  cursor: pointer;
+}
+
+/* Solar Gnomon Dials Row (Node 1) */
+.sr-dials-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sr-dial-card {
+  padding: 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(8, 11, 16, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color var(--t-fast);
+}
+
+.sr-dial-card:hover,
+.sr-dial-card.is-active {
+  border-color: var(--amber);
+}
+
+.sr-dial-card canvas {
+  width: 132px;
+  height: 132px;
+  display: block;
+}
+
+/* Byzantine Graph Layout (Node 4) */
+.sr-graph-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 18px;
+  align-items: start;
+}
+
+.sr-inspect-card {
+  padding: 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(8, 11, 16, 0.94);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.sr-edge-list {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.sr-edge-pill {
+  padding: 6px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--hairline);
+  background: #040608;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sr-suspect-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.sr-suspect-chip {
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--crimson);
+  background: rgba(244, 63, 94, 0.14);
+  color: #fda4af;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+/* Probe Log (Node 5) */
+.sr-probe-log {
+  margin-top: 14px;
+  max-height: 230px;
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: #040608;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.sr-probe-entry {
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  word-break: break-all;
+}
+
+.sr-probe-entry:last-child { border-bottom: none; }
+
+/* 3D Blueprint Vault Layout (Node 6) */
+.sr-bp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.sr-proj-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.sr-proj-card {
+  padding: 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(8, 11, 16, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.sr-proj-card.is-match {
+  border-color: var(--mint-border);
+  background: rgba(92, 225, 184, 0.08);
+}
+
+.sr-proj-card.is-offline {
+  border-style: dashed;
+  border-color: var(--amber-border);
+  background: rgba(240, 180, 90, 0.06);
+}
+
+.sr-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 22px);
+  gap: 3px;
+}
+
+.sr-mini-cell {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid rgba(134, 190, 206, 0.22);
+  background: #06090f;
+}
+
+.sr-mini-cell.is-on {
+  background: #86BECE;
+  border-color: #c9edf6;
+}
+
+.sr-layers-stack {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sr-layer-box {
+  padding: 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(8, 11, 16, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.sr-voxel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 40px);
+  gap: 5px;
+}
+
+.sr-voxel-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  border: 1px solid rgba(134, 190, 206, 0.24);
+  background: #070b11;
+  color: rgba(134, 190, 206, 0.4);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+
+.sr-voxel-btn:hover {
+  border-color: var(--ice);
+  background: rgba(134, 190, 206, 0.14);
+}
+
+.sr-voxel-btn.is-filled {
+  background: linear-gradient(135deg, rgba(134, 190, 206, 0.88), rgba(92, 225, 184, 0.78));
+  border-color: #c5f8e7;
+  color: #04070b;
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(134, 190, 206, 0.35);
+}
+
+/* Visited Trail & Gateways */
+.visited-trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.trail-chip {
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hairline);
+  background: rgba(16, 17, 19, 0.82);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  transition: all var(--t-fast);
+}
+
+.trail-chip:hover { border-color: var(--ice-border); color: var(--text-primary); }
+.trail-chip.is-current { border-color: var(--ice); background: var(--ice-dim); color: var(--ice-bright); }
+
+.next-gateway {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--mint-border);
+  background: linear-gradient(135deg, rgba(92, 225, 184, 0.12), rgba(16, 17, 19, 0.92));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  animation: cfRise 0.3s var(--ease-out) both;
+}
+
+.flag-reveal-box {
+  margin-top: 22px;
+  padding: 26px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--gold-border);
+  background: linear-gradient(135deg, rgba(232, 197, 107, 0.14), rgba(16, 17, 19, 0.95));
+  text-align: center;
+}
+
+.flag-reveal-code {
+  margin: 14px 0;
+  padding: 14px 18px;
+  border-radius: var(--r-sm);
+  border: 1px dashed var(--gold-border);
+  background: rgba(6, 7, 9, 0.95);
+  font-family: var(--font-mono);
+  font-size: 1.16rem;
+  color: var(--gold);
+  user-select: all;
+  word-break: break-all;
+}
+
+/* Sidebar */
+.sr-side { display: flex; flex-direction: column; gap: 16px; }
+.side-card { padding: 20px; }
+.page-hint-box {
+  padding: 13px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(6, 7, 9, 0.82);
+  margin-top: 10px;
+}
+.page-hint-box.is-unlocked { border-color: var(--amber-border); background: rgba(240, 180, 90, 0.08); }
+.notebook-item {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(6, 7, 9, 0.78);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  margin-top: 8px;
+}
+
+@media (max-width: 1080px) {
+  .sr-shell,
+  .sr-dials-grid,
+  .sr-graph-layout,
+  .sr-bp-layout,
+  .sr-proj-strip,
+  .sr-layers-stack {
+    grid-template-columns: 1fr;
+  }
+}

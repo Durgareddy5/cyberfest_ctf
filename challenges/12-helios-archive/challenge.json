@@ -1,0 +1,74 @@
+{
+  "order": 12,
+  "slug": "helios-archive",
+  "title": "Helios Archive",
+  "domain": "osint",
+  "difficulty": "medium",
+  "estimatedMinutes": 80,
+  "basePoints": 500,
+  "firstBloodBonus": 100,
+  "author": "DDC Geospatial & Signal Intelligence Lab · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "helios_archive",
+  "isActive": true,
+  "tags": ["Triangulation", "Spectral Imaging", "Orbital Tracking", "RF Waterfall", "Telemetry Bus", "Shadow Optics"],
+  "connectionInfo": "/c/helios-archive",
+  "distFiles": [],
+  "description": "An orbital reconnaissance archive scattered its clearance keys across coastal periscope stations, multi-band satellite plates, dual-LEO ground tracks, RF waterfall transmissions, an unmarked telemetry bus, and a dichroic shadow gallery. Correlate every physical sensor to unlock the vault.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "Coastal Periscope Triangulation — Bearing Lock Hint",
+      "cost": 45,
+      "content": "Drag each of the three coastal periscope viewports horizontally until its glowing lighthouse spire sits dead-center on the vertical crosshair. Watch the three corresponding compass rays converge on the maritime chart — submit the 4-character beacon code at their intersection."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "chromatic",
+      "label": "Multi-Band Spectral Table — Channel Cancellation Hint",
+      "cost": 55,
+      "content": "The heavy decoy typography and gridlines were blended identically across two of the three RGB bands, while the true target has opposite polarity on those two bands. Set one band to +100%, another to -100%, and zero the third (try R-G, G-B, and B-R) until all camouflage vanishes."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "orbit",
+      "label": "Orbital Ground-Track Conjunction — Dual-Footprint Hint",
+      "cost": 60,
+      "content": "Scrub Mission Elapsed Time smoothly from 0 to 90 minutes. Only one relay station on the entire chart ever falls inside BOTH HELIOS-A and HELIOS-B footprints at the exact same minute. Click that dual-locked station to inspect its optical aperture."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "waterfall",
+      "label": "RF Waterfall Spectrogram — Sub-Band Painting Hint",
+      "cost": 65,
+      "content": "The hidden 4-character callsign is painted directly into the time-frequency spectrogram inside a ~1.5 kHz sub-band between 1400 Hz and 4800 Hz. Sweep the Frequency Band window across the spectrum and raise the Noise Floor slider until the painted characters glow sharply."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "dossier",
+      "label": "Unmarked Telemetry Bus — Encoder Differential Hint",
+      "cost": 75,
+      "content": "Send 16 zero bytes (32 zeros) into the live bus encoder: bytes [6..21] of the 32-byte HLS2 frame directly expose the 16-byte additive keystream. Next send 01 repeated 16 times and subtract the keystream mod 256 — getting 0x10 proves each payload byte undergoes nibble-swap before addition. Invert all 5 records in helios_pass.tlm."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "sculpture",
+      "label": "Dichroic Shadow Gallery — Dual-Lamp Calibration Hint",
+      "cost": 80,
+      "content": "Use LAMPA=(az,el) and LAMPB=(az,el) decoded from helios_pass.tlm to aim Spotlight Alpha (Ice) and Spotlight Beta (Solar Gold). Each wall resolves 2 crisp shadow characters — concatenate Wall Alpha followed by Wall Beta (4 characters total)."
+    }
+  ]
+}

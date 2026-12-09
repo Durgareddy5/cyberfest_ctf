@@ -1,0 +1,74 @@
+{
+  "order": 7,
+  "slug": "ring0-atlas",
+  "title": "Ring0 Atlas",
+  "domain": "pwn",
+  "difficulty": "hard",
+  "estimatedMinutes": 95,
+  "basePoints": 800,
+  "firstBloodBonus": 150,
+  "author": "DDC Systems & Binary Architecture Team · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "ring0_atlas",
+  "isActive": true,
+  "tags": ["AMD64 ABI", "x86-64 Paging", "ELF64 Relocs", "Micro-Op VM", "Heap Arena"],
+  "connectionInfo": "/c/ring0-atlas",
+  "distFiles": [],
+  "description": "A minimal Ring-0 hypervisor snapshot froze during boot relocation, leaving behind raw AMD64 ABI structures, 4-level x86-64 page tables, an unrelocated ELF64 kernel module, a micro-op register machine, and a fragmented heap arena. Audit every kernel layer from first principles to synthesize the Ring-0 attestation certificate.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "AMD64 ABI — Natural Alignment & Padding Hint",
+      "cost": 60,
+      "content": "Under System V AMD64 ABI: uint8_t & char[3] align to 1B, uint16_t to 2B, uint32_t to 4B, uint64_t to 8B. For each field in order: offset = ceil(offset / align) * align, copy rawStruct[offset : offset + size], advance offset += size. Total sizeof = ceil(offset / 8) * 8. Compute SHA-256 over ONLY the concatenated field slices."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "paging",
+      "label": "x86-64 4-Level Paging — Bit-Index Split Hint",
+      "cost": 70,
+      "content": "Split the 48-bit virtual address VA into: pml4=(VA>>39)&0x1FF, pdpt=(VA>>30)&0x1FF, pd=(VA>>21)&0x1FF, pt=(VA>>12)&0x1FF, off=VA&0xFFF. Starting at base=CR3, at each level read uint64LE at base + idx*8, verify bit 0 (Present)==1, and set base = entry & 0x000FFFFFFFFFF000. Final physAddr = base + off; read 8 raw bytes there."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "elf64",
+      "label": "ELF64 Relocations — R_X86_64_64 Formula Hint",
+      "cost": 80,
+      "content": "Parse the ELF64 section headers (e_shoff, 7x64B). For every 24B Elf64_Rela entry in .rela.rodata: symIdx = r_info >> 32, r_type = r_info & 0xFFFFFFFF (1 = R_X86_64_64). Write uint64LE((symtab[symIdx].st_value + r_addend) & 0xFFFFFFFFFFFFFFFF) into rodata at r_offset. Then take atlas_seed_table's 32B slice from rodata, XOR each 8B word with .note.cf27 (8B), and take SHA256[:16]."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "stackvm",
+      "label": "Stack-VM — State-Space Search Hint",
+      "cost": 90,
+      "content": "There are only 8^6 = 262,144 micro-op sequences of length 6. A 20-line Python/JS DFS or Meet-in-the-Middle (8^3 = 512 forward + 512 backward) finds an exact chain reaching (targetR0, targetR1, targetR2) in < 50ms!"
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "arena",
+      "label": "Heap Arena — Splitting & Coalescing Order Hint",
+      "cost": 100,
+      "content": "Start with one free block [{offset:0, size:4096, free:true}]. On ALLOC(id, size): need = ((8 + size + 15) // 16) * 16; pick the first free block with size >= need; split if (blk.size - need) >= 16. On FREE(id): mark free, merge with right neighbor if free, merge with left neighbor if free. Format final blocks as 'offset:size:A|F' joined by commas and take SHA256[:16]."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "kernel",
+      "label": "Ring-0 Attestation — Formatting Hint",
+      "cost": 100,
+      "content": "Pass the raw 32-byte binary SHA-256 digest of 'RING0:cr3PhysicalHex:physAddrHex:physWordHex' as the HMAC-SHA256 key. Both cr3PhysicalHex and physAddrHex are 8 lowercase hex chars (zero-padded, no '0x'), and physWordHex is 16 lowercase hex chars."
+    }
+  ]
+}

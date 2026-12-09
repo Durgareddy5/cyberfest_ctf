@@ -1,0 +1,74 @@
+{
+  "order": 2,
+  "slug": "phantom-mesh",
+  "title": "Phantom Mesh",
+  "domain": "network",
+  "difficulty": "medium",
+  "estimatedMinutes": 70,
+  "basePoints": 500,
+  "firstBloodBonus": 100,
+  "author": "Digital Defence Club · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "phantom_mesh",
+  "isActive": true,
+  "tags": ["Crossbar", "Timing Channel", "PCAP Forensics", "Stream Recurrence", "BGP DP"],
+  "connectionInfo": "/c/phantom-mesh",
+  "distFiles": [],
+  "description": "An autonomous core switch on CBIT's experimental backbone has drifted off-grid, routing encrypted topology fragments across hidden VLANs and custom stream ciphers. Re-align the optical crossbar ingress, trace the covert backbone traffic, and authenticate with the Mesh Core to recover your unique `DDC{...}` flag.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "Crossbar Switch Hint",
+      "cost": 40,
+      "content": "Both Channel A (top-left to bottom-right) and Channel B (bottom-left to top-right) cross at the fixed bridge tile (+). Route each signal from its entry arrow through the glowing diamond checkpoints without overlapping on regular tiles."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "timing",
+      "label": "Jitter Channel Hint",
+      "cost": 50,
+      "content": "Filter jitter_capture.csv strictly to rows where vlan == your assigned VLAN. Compute delta_us = ts[i] - ts[i-1] between consecutive rows of that VLAN: deltas cluster cleanly around ~14200 us (bit 0) and ~18600 us (bit 1), yielding 48 bits: 0xD7 sync byte + 4-byte sessionNonce + XOR check byte."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "pcap",
+      "label": "Backbone Capture Hint",
+      "cost": 60,
+      "content": "Filter backbone_capture.pcap for UDP packets matching your assigned destination port, IPv4 TTL == 64 (spoofed decoys use TTL 37 or 119!), and UDP payload starting with ASCII 'PM' (0x504D). Bytes [2..3] hold UInt16BE seq (0..19), [4..11] hold the 8-byte blobIv, and [12..] are the encrypted mesh_blob chunks."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "cipher",
+      "label": "Keystream Oracle Hint",
+      "cost": 70,
+      "content": "Query plaintext 00000000 for wordIndex 0..11 to read raw 32-bit keystream words k[0..11]. The generator obeys k[n] = (c1*k[n-1] + c2*k[n-2] + c3*k[n-3] + c4*k[n-4] + d) mod 4294967291. Solve the 5 linear equations for n=4..8 mod p, verify on n=9..11, extrapolate k[12..], and XOR big-endian bytes against mesh_blob.bin."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "topology",
+      "label": "BGP Routing Hint",
+      "cost": 70,
+      "content": "Standard Dijkstra fails because a shorter-latency 7-hop path violates maxHops=5! Use dynamic programming over dp[hops][router] (hops 1..5), discarding edges with bw < minBandwidth or asn in blacklistedAsns."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "core",
+      "label": "Mesh Core Hint",
+      "cost": 80,
+      "content": "Compute key = SHA256('PHANTOM:' + vlanId + ':' + udpPort + ':' + sessionNonce + ':' + blobIv) as raw 32 bytes (not hex string!), then HMAC-SHA256(key, 'c1,c2,c3,c4,d|R00->...->R13|totalLatency')."
+    }
+  ]
+}

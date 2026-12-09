@@ -1,0 +1,74 @@
+{
+  "order": 8,
+  "slug": "elliptic-oracle",
+  "title": "Elliptic Oracle",
+  "domain": "crypto",
+  "difficulty": "hard",
+  "estimatedMinutes": 95,
+  "basePoints": 800,
+  "firstBloodBonus": 150,
+  "author": "DDC Applied Cryptography Team · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "elliptic_oracle",
+  "isActive": true,
+  "tags": ["GF(29) Hill", "secp256k1 ECDSA", "Batch-GCD RSA", "Pohlig-Hellman", "Byzantine Shamir"],
+  "connectionInfo": "/c/elliptic-oracle",
+  "distFiles": [],
+  "description": "A multi-algorithm HSM oracle leaked fragmented public-key artifacts across its elliptic signer, RSA broadcast engine, Diffie-Hellman key exchange, and Shamir threshold vault. Invert the algebraic transducer, break each public-key primitive from first principles, and synthesize the Master Oracle signature.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "GF(29) Hill Transducer — Matrix Inversion Hint",
+      "cost": 60,
+      "content": "Map each 3-char block to a column vector in GF(29)^3 (A=0..Z=25, _=26, .=27, ?=28). Form 3x3 matrices P = [p0 p1 p2] and C = [c0 c1 c2]. Compute K = C * P^-1 mod 29, invert K mod 29, and multiply K^-1 by each 3-char block of targetCipher."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "ecdsa",
+      "label": "secp256k1 ECDSA — Affine Nonce Elimination Hint",
+      "cost": 70,
+      "content": "From s1*k1 = z1 + r1*d and s2*k2 = z2 + r2*d (mod n) with k2 = 3*k1 + b (where b = int(ecdsaNonceSalt, 16)), substitute k1 and k2 to solve: d = (3*s1^-1*z1 + b - s2^-1*z2) * (s2^-1*r2 - 3*s1^-1*r1)^-1 mod n."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "rsa",
+      "label": "Dual RSA — Batch-GCD & Hastad CRT Hint",
+      "cost": 80,
+      "content": "Part 1: Compute gcd(targetModulus, N_j) for all 5 moduli to immediately extract shared prime p, compute q = N/p and d = pow(65537, -1, (p-1)*(q-1)), and decrypt ctGcd. Part 2: Apply CRT to the three (ct_i, N_i) broadcast entries to get M^3, take exact integer cube root, and strip broadcastPrefixHex."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "dh",
+      "label": "Pohlig-Hellman — Smooth Group Order Hint",
+      "cost": 90,
+      "content": "p - 1 factors completely into small primes (< 66,000)! Factor p - 1 with trial division, solve discrete log a mod q^e in each subgroup using Baby-Step Giant-Step (BSGS), combine via CRT to recover a, compute S = pow(B, a, p), and take SHA256(format(S, 'x'))[:16]."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "shamir",
+      "label": "Byzantine Shamir — Subset Consensus Hint",
+      "cost": 100,
+      "content": "There are only C(9, 5) = 126 subsets of 5 shares. For each 5-share subset, Lagrange-interpolate f(x) over GF(2^127 - 1) and test how many of the 9 shares satisfy f(id) == y. Only the honest degree-4 polynomial matches 7/9 shares, revealing the 2 cheaters and f(0)."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "cipher",
+      "label": "Master Oracle — Key Byte Formatting Hint",
+      "cost": 100,
+      "content": "Pass the raw 32-byte binary SHA-256 digest (not hex ASCII) as the HMAC-SHA256 key. Use the first 16 lowercase hex chars of the zero-padded 64-hex ECDSA private key, 32-hex zero-padded shamirSecretHex, and comma-joined ascending cheaterIds (e.g. '2,7')."
+    }
+  ]
+}

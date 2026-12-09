@@ -1,0 +1,74 @@
+{
+  "order": 16,
+  "slug": "aether-mesh",
+  "title": "Aether Mesh",
+  "domain": "network",
+  "difficulty": "hard",
+  "estimatedMinutes": 95,
+  "basePoints": 800,
+  "firstBloodBonus": 150,
+  "author": "DDC RF Networking & Phased-Array Lab · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "aether_mesh",
+  "isActive": true,
+  "tags": ["16-QAM IQ", "Phased Array", "SLA Routing", "Blink Comparator", "Wire Tunnel", "Waveguide Core"],
+  "connectionInfo": "/c/aether-mesh",
+  "distFiles": [],
+  "description": "A phased-array satellite mesh transceiver sealed its core behind an impaired 16-QAM IQ constellation, a five-element beamforming wave tank, a bandwidth-constrained backbone router, a micro-jitter blink comparator, an unmarked wire tunnel, and a four-ring concentric waveguide labyrinth.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "16-QAM Constellation Lock — Preamble Rotation Hint",
+      "cost": 60,
+      "content": "First zero the I and Q DC-offset sliders so the 16-cluster cloud sits centered on the origin, then rotate Carrier Phase until all 16 clusters snap squarely into the 4x4 grid cells. Remember a square has four 90-degree rotations — choose the one where the live decoded burst starts with preamble A5."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "beamform",
+      "label": "Phased-Array Wave Tank — Main Lobe Steering Hint",
+      "cost": 70,
+      "content": "Sweep the Inter-Element Phase Steering slider smoothly from -180 to +180 degrees while watching the glowing constructive main lobe sweep across the tank. When the main beam points squarely onto the transponder bearing, SNR exceeds 90% and the squawk aperture clears."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "routing",
+      "label": "Backbone SLA Path Router — Bottleneck Filter Hint",
+      "cost": 80,
+      "content": "Ignore every tempting low-latency link whose bandwidth is below 40 Gbps (SLA violation). Among the remaining edges (>= 40 Gbps), run shortest-path reasoning from SRC to DST to find the unique minimum-latency route."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "blink",
+      "label": "Dual-Frame Blink Comparator — Micro-Jitter Alignment Hint",
+      "cost": 90,
+      "content": "Both frames are pure 50/50 white noise individually, with Frame B shifted by a small integer offset (dx in -5..5, dy in -4..4). Nudge Frame B while blinking (or toggle XOR Diff mode) — the instant the background starfield freezes solid black, the 4 hidden characters flash cleanly."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "tunnel",
+      "label": "Unmarked Wire Tunnel — Quadratic Keystream & Bit-Order Hint",
+      "cost": 100,
+      "content": "Probe 00000000 (4 zeros) to read keystream bytes m0..m3: notice the 1st differences increase by a constant 2nd difference k2 mod 256! Next probe 01020408 and XOR with m0..m3: getting 80402010 proves LSB-MSB 8-bit reversal (bitReverse8). Invert all 144 bytes of mesh_tunnel.pkt."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "aperture",
+      "label": "Concentric Waveguide Core — Chamber Selection Hint",
+      "cost": 100,
+      "content": "Each of the 4 concentric rings holds two safe chambers (with different angular shifts) and one crimson hazard chamber. Rotate rings R0 through R3 from outside inward to route the cyan waveguide cleanly around every crimson trap into the exact CORE_TARGET terminal decoded from mesh_tunnel.pkt."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "order": 4,
+  "slug": "blackbox-telemetry",
+  "title": "BlackBox Telemetry",
+  "domain": "forensics",
+  "difficulty": "medium",
+  "estimatedMinutes": 70,
+  "basePoints": 500,
+  "firstBloodBonus": 100,
+  "author": "DDC DFIR Team · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "blackbox_telemetry",
+  "isActive": true,
+  "tags": ["Flash Carving", "PNG Stego", "MicroFS Recovery", "WAL Forensics", "RAM Heap"],
+  "connectionInfo": "/c/blackbox-telemetry",
+  "distFiles": [],
+  "description": "An autonomous telemetry recorder crashed mid-flight with tampered audit trails and fragmented NAND storage. Reconstruct the raw flash sector chain, carve hidden artifacts across optical, filesystem, journal, and volatile memory captures, and produce a verified chain-of-custody seal.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "Flash Sector Chain — CRC-8 & Linkage Hint",
+      "cost": 40,
+      "content": "Each 16-byte sector ends with CRC-8 (poly 0x07, init 0x00) computed over bytes [0..14]. Discard the sector whose CRC-8 fails, start at the sector whose byte[3] (prevCrc8) == 0x00, and follow byte[3] == previous sector's byte[15] for all 6 authentic sectors (discarding the orphaned ghost sector)."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "image",
+      "label": "Optical Frame — Ancillary Chunk & Blue LSB Hint",
+      "cost": 50,
+      "content": "Parse the PNG chunks to locate the 4-byte custom chunk 'bBxK'. XOR all 4 bytes with imageXorKey to reveal [startRow, colStart, stride, checksum]. Extract 64 Blue-channel LSB bits at pixel indices (startRow*128 + colStart + i*stride) % 16384 (MSB-first into 8 bytes): [0x5A, 0xA5] + 4-byte frameToken + 2-byte CRC-16-CCITT."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "disk",
+      "label": "MicroFS Carving — Deleted Vault Fragments Hint",
+      "cost": 60,
+      "content": "Sector 1 holds 16x32B directory entries; find the deleted entry (status 0xE5, '?vault.zlib') to read its exact zlib fileSize. Scan all unallocated 512B sectors (sectors 3..127) starting with ASCII 'FRG1', sort by uint16LE seq at [4..5], strip the 8-byte header, concatenate, truncate to fileSize, and zlib.decompress()."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "journal",
+      "label": "WAL Audit — HMAC Verification Hint",
+      "cost": 70,
+      "content": "Use walKey (from the carved deleted JSON) as the UTF-8 string key for HMAC-SHA256 over 'seq|ts_ms|subsystem|event|deltaScore|prevMac' (first 16 hex chars). Every tampered record fails HMAC verification and is skipped by the authentic prevMac chain; collect the 4 failing seq numbers and the last valid entry's mac."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "memory",
+      "label": "RAM Heap — Virtual Address Pointer Walking Hint",
+      "cost": 70,
+      "content": "Scan flight_ram.dmp for magic 0x464E4F44 ('FNOD' in little-endian uint32) passing CRC-32 over bytes [0..27] with (flags & 1) == 1. Start at the unique valid node with vaddrPrev == 0, follow offset = vaddrNext - 0x20000000 for 12 nodes, pack each uint32LE(keyShard ^ xorPad) into 48 bytes, and compute SHA-256[:16]."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "seal",
+      "label": "Evidence Seal — Raw Key Digest Hint",
+      "cost": 80,
+      "content": "Use the raw 32-byte binary SHA-256 digest of 'BLACKBOX:flightId:imageXorKeyHex:frameToken' as the HMAC-SHA256 key (not hex ASCII). Join tamperedSeqs ascending with commas and no spaces (e.g. '14,52,88,139')."
+    }
+  ]
+}

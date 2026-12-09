@@ -3,7 +3,7 @@
   "slug": "merkle-clock",
   "title": "Merkle Clock",
   "domain": "crypto",
-  "difficulty": "hard",
+  "difficulty": "easy",
   "estimatedMinutes": 45,
   "basePoints": 300,
   "firstBloodBonus": 50,

@@ -1,0 +1,74 @@
+{
+  "order": 10,
+  "slug": "wasm-labyrinth",
+  "title": "Wasm Labyrinth",
+  "domain": "rev",
+  "difficulty": "medium",
+  "estimatedMinutes": 70,
+  "basePoints": 500,
+  "firstBloodBonus": 100,
+  "author": "DDC Binary & Compiler RE Team · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "wasm_labyrinth",
+  "isActive": true,
+  "tags": ["Cellular Automaton", "Weighted DFA", "WebAssembly", "Canonical Huffman", "MBA AST"],
+  "connectionInfo": "/c/wasm-labyrinth",
+  "distFiles": [],
+  "description": "A sandboxed WebAssembly verification runtime sealed its initialization keys behind a reversible cellular automaton, a weighted finite-state license checker, a compiled .wasm verifier, a canonical Huffman stream, and Mixed Boolean-Arithmetic obfuscation. Reverse every layer to forge the Runtime Engine Seal.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "Cellular Automaton — Backward Step Formula Hint",
+      "cost": 40,
+      "content": "Bit i (0 = LSB .. 15 = MSB) evolves via next[i] = prev[i] ^ ((ruleNum >> ((left<<2)|(mid<<1)|right)) & 1) where left = cur[(i+1)&15], mid = cur[i], right = cur[(i+15)&15]. XOR both sides to step backward: prev = next ^ F(cur). Repeat 5 times from (row5, row6) to get (row0, row1)."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "automaton",
+      "label": "Weighted DFA — Constrained Path Search Hint",
+      "cost": 50,
+      "content": "Run a 10-step BFS/DFS or DP over (state, step) starting at S00. Track cumulative edge weights and keep only transitions leading to S41 at step 10 with total weight == targetWeight (traps either never reach S41 or add huge decoy weights)."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "wasm",
+      "label": "WebAssembly Binary — Disassembly & Inversion Hint",
+      "cost": 60,
+      "content": "Run wasm2wat verifier.wasm (or parse section 10). The function executes 4 rounds of: a = rotl((a ^ xorA) + addA, rotA); b = ((b ^ a) * mulB) + addB; a = a ^ rotl(b, rotB), then checks (a == targetA) & (b == targetB). Invert backward using rotr32 and modular inverse of odd mulB mod 2^32!"
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "huffman",
+      "label": "Canonical Huffman — Code Assignment & Delta Hint",
+      "cost": 60,
+      "content": "CHUF header: [4..5] uint16BE symCount, then symCount pairs [sym, bitLen], then uint32BE origLen, then MSB-first bitstream. Sort (bitLen, sym) ascending to assign canonical codes, decode origLen delta bytes, then undo delta: plain[i] = (prev + delta[i]) & 0xFF starting with prev = int(vmSaltHex[0:2], 16)."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "ast",
+      "label": "MBA Deobfuscation — Identity Collapse Hint",
+      "cost": 70,
+      "content": "Both ((u ^ v) + 2*(u & v)) and ((u | v) + (u & v)) simplify identically to (u + v) mod 2^32! Collapse every equation to a simple linear combination c0*x0 + c1*x1 + c2*x2 + c3*x3 = rhs (mod 2^32) and invert the 4x4 unimodular matrix (det = +/- 1) over Z / 2^32 Z (or solve in Z3)."
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "engine",
+      "label": "Runtime Engine Seal — Raw Key Digest Hint",
+      "cost": 80,
+      "content": "Pass the raw 32-byte binary SHA-256 digest of 'WASM:moduleId:vmSaltHex:licenseKey' as the HMAC-SHA256 key. Verify moduleId (WASM-XXXX) and licenseKey are uppercase, and all hex values are lowercase without '0x'."
+    }
+  ]
+}

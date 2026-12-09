@@ -7,11 +7,11 @@ import { initLattice } from '/js/fx/lattice-canvas.js';
 import { initReticle } from '/js/fx/reticle.js';
 import { scrambleText } from '/js/fx/scramble.js';
 import { bindSoundToggleButton, soundFX } from '/js/fx/audio-synth.js';
-import { triggerFlagBurst, showToast, showFirstBloodOverlay, escapeHtml } from '/js/fx/celebrations.js';
+import { triggerFlagBurst, showToast, showFirstBloodOverlay, showConfirmDialog, escapeHtml } from '/js/fx/celebrations.js';
 import { initTerminal } from '/js/terminal.js';
 import { waitForAuthUser, getIdToken } from '/js/firebase-client.js';
 
-export { soundFX, triggerFlagBurst, showToast, showFirstBloodOverlay, scrambleText, escapeHtml };
+export { soundFX, triggerFlagBurst, showToast, showFirstBloodOverlay, showConfirmDialog, scrambleText, escapeHtml };
 
 export async function createMissionContext({ slug, node, entryLabel = 'Ingress' }) {
   injectBrandEmblems();
@@ -170,7 +170,7 @@ export async function createMissionContext({ slug, node, entryLabel = 'Ingress' 
           <div class="page-hint-box">
             <div style="font-weight:600;font-size:0.86rem">${escapeHtml(h.label)}</div>
             <div class="font-mono muted" style="font-size:0.7rem;margin:4px 0 10px">Immediate penalty: -${h.cost} pts</div>
-            <button type="button" class="cf-btn cf-btn-sm cf-ghost" style="width:100%" data-unlock-hint="${escapeHtml(h.id)}" data-hint-cost="${h.cost}">
+            <button type="button" class="cf-btn cf-btn-sm cf-ghost" style="width:100%" data-unlock-hint="${escapeHtml(h.id)}" data-hint-cost="${h.cost}" data-hint-label="${escapeHtml(h.label)}">
               Unlock Hint (-${h.cost} pts)
             </button>
           </div>
@@ -182,7 +182,19 @@ export async function createMissionContext({ slug, node, entryLabel = 'Ingress' 
       btn.addEventListener('click', async () => {
         const hintId = btn.dataset.unlockHint;
         const cost = Number(btn.dataset.hintCost || 0);
-        if (!confirm(`Unlock this node's hint for -${cost} pts? This deducts immediately from your team score.`)) return;
+        const label = btn.dataset.hintLabel || 'Node Hint';
+        const confirmed = await showConfirmDialog({
+          eyebrow: 'TACTICAL INTEL UNLOCK',
+          badge: `-${cost} PTS`,
+          title: 'Unlock Node Hint?',
+          message: 'This penalty deducts immediately from your team score and permanently reveals this node hint for all team members.',
+          detailLabel: 'TARGET HINT',
+          detailValue: label,
+          confirmLabel: `Unlock Hint (-${cost} pts)`,
+          cancelLabel: 'Keep Solving',
+          tone: 'amber',
+        });
+        if (!confirmed) return;
         btn.disabled = true;
         try {
           const res = await missionFetch('/api/team/hint', {

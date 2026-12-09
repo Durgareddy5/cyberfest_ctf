@@ -83,6 +83,13 @@ for (const { dir, manifest } of items) {
   if (!DOMAIN_MAP[manifest.domain]) throw new Error(`Invalid domain "${manifest.domain}" in ${slug}`);
   if (!DIFFICULTIES[manifest.difficulty]) throw new Error(`Invalid difficulty "${manifest.difficulty}" in ${slug}`);
 
+  const portalDir = path.join(ROOT_DIR, 'c', slug);
+  if (fsSync.existsSync(portalDir) && String(manifest.connectionInfo || '').trim() !== `/c/${slug}`) {
+    throw new Error(
+      `Modular portal directory c/${slug}/ exists, so ${slug}/challenge.json MUST set "connectionInfo": "/c/${slug}"`
+    );
+  }
+
   const tier = DIFFICULTIES[manifest.difficulty];
   const flagMode = manifest.flagMode === 'dynamic_team' ? 'dynamic_team' : 'static';
 

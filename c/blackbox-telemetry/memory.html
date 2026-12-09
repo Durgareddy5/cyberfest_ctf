@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060709" />
+  <link rel="icon" href="/assets/cyberfest-emblem.webp" type="image/webp" />
+  <title>BlackBox Telemetry · Volatile RAM Heap Dump · CyberFest 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/c/blackbox-telemetry/style.css" />
+</head>
+<body>
+  <div class="cf-page">
+    <header class="cf-nav">
+      <div class="cf-container cf-nav-inner">
+        <a href="/arena.html" class="cf-brand">
+          <span data-cf-emblem></span>
+          <span>CyberFest <span class="ice">2027</span></span>
+          <span class="cf-brand-sub">BLACKBOX TELEMETRY · MEMORY</span>
+        </a>
+        <div class="cf-nav-actions">
+          <span class="font-mono ice" id="nav-team-score" style="font-size:0.78rem;padding-right:6px"></span>
+          <button type="button" class="cf-icon-btn" id="cf-sfx-btn"></button>
+          <button type="button" class="cf-icon-btn" data-open-terminal>&gt;_</button>
+          <a href="/arena.html" class="cf-btn cf-btn-sm cf-ghost">← Arena</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="bb-shell">
+      <section class="cf-panel cf-panel-corners bb-main" id="mission-main">
+        <div id="visited-trail" class="visited-trail"></div>
+        <div class="bb-header">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="cf-pill cf-pill-amber">FORENSICS · MEDIUM</span>
+              <span class="cf-pill">BLACKBOX TELEMETRY</span>
+            </div>
+            <h1 class="font-display" id="node-heading" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Volatile RAM Heap Dump</h1>
+          </div>
+          <div class="font-mono muted" style="font-size:0.74rem;text-align:right">
+            <div>NODE // MEMORY</div>
+            <div id="node-team-name" style="margin-top:4px">Authenticating...</div>
+          </div>
+        </div>
+
+        <p class="mission-briefing">
+          Download <code>flight_ram.dmp</code> — a 32 KB snapshot of the flight computer's SRAM heap mapped at virtual base address <code>0x20000000</code>. Buried inside heap noise and decoy orphan structs is a doubly-linked list of <code>12</code> authentic <code>FlightNode</code> structures carrying XOR-masked 32-bit key shards.
+        </p>
+        <div class="font-mono" style="margin-top:10px;font-size:0.78rem;color:var(--amber)">
+          ▸ Locate the valid head node (<code>vaddrPrev == 0</code>, valid CRC-32, <code>flags &amp; 1</code>), walk all 12 <code>vaddrNext</code> virtual pointers, unmask each <code>uint32LE(keyShard ^ xorPad)</code> into a 48-byte buffer, and compute <code>SHA256(buf)[:16]</code>.
+        </div>
+
+        <div class="bb-box">
+          <div class="stat-strip">
+            <div class="stat-card">
+              <span>DUMP SIZE</span>
+              <strong id="ram-size">32,768 bytes</strong>
+            </div>
+            <div class="stat-card">
+              <span>BASE VIRTUAL ADDR</span>
+              <strong id="ram-base" class="ice">0x20000000</strong>
+            </div>
+            <div class="stat-card">
+              <span>STRUCT SIZE</span>
+              <strong>32 BYTES (LE)</strong>
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <button type="button" id="btn-dl-ram" class="cf-btn cf-ice-btn">⬇ Download flight_ram.dmp</button>
+          </div>
+
+          <pre class="mono-block" style="margin-top:14px">struct FlightNode (32 bytes, Little-Endian):
+  [0..3]   uint32 magic      = 0x464E4F44
+  [4..7]   uint32 vaddrNext  (0x2000xxxx, or 0x00000000 at tail)
+  [8..11]  uint32 vaddrPrev  (0x2000xxxx, or 0x00000000 at head)
+  [12..15] uint32 nodeIndex  (0..11)
+  [16..19] uint32 keyShard
+  [20..23] uint32 xorPad
+  [24..27] uint32 flags      (bit 0 = VALID, bit 1 = ACTIVE)
+  [28..31] uint32 crc32      = IEEE CRC-32(bytes[0..27])</pre>
+        </div>
+
+        <form id="memory-verify-form" style="margin-top:22px;display:flex;flex-direction:column;gap:12px">
+          <div>
+            <label class="cf-label" for="ram-hash">Unmasked 48-Byte Evidence SHA-256 Prefix (16 hex)</label>
+            <input type="text" id="ram-hash" class="cf-input mono" placeholder="16 lowercase hex chars" autocomplete="off" spellcheck="false" required />
+          </div>
+          <button type="submit" id="memory-verify-btn" class="cf-btn cf-ice-btn" style="align-self:flex-start">Verify RAM Chain</button>
+        </form>
+        <div id="node-feedback" class="font-mono" style="margin-top:12px;font-size:0.82rem;min-height:22px"></div>
+        <div id="next-gateway-mount"></div>
+      </section>
+
+      <aside class="bb-side">
+        <div class="cf-panel side-card">
+          <div class="eyebrow">NODE HINT</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:6px">
+            Unlock a targeted hint for this node only (deducts immediately from team score).
+          </div>
+          <div id="page-hints-list"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">CAPTURED NOTES</div>
+          <div id="notebook-list" style="margin-top:6px"></div>
+        </div>
+        <div class="cf-panel side-card">
+          <div class="eyebrow">SUBMIT FLAG</div>
+          <form id="direct-flag-form" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <input type="text" id="direct-flag-input" class="cf-input mono" placeholder="DDC{...}" autocomplete="off" spellcheck="false" />
+            <button type="submit" id="direct-flag-btn" class="cf-btn cf-btn-sm cf-ice-btn">Capture Flag</button>
+          </form>
+          <div id="direct-flag-feedback" class="font-mono" style="margin-top:8px;font-size:0.74rem;min-height:18px"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="cf-footer">
+      <div class="cf-container cf-footer-inner">
+        <div class="font-mono" id="cf-ist-clock">HYDERABAD, IN · --:--:-- IST</div>
+        <div>CyberFest 2027 · Digital Defence Club, CBIT Hyderabad</div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/c/blackbox-telemetry/memory.js"></script>
+</body>
+</html>

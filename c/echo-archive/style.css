@@ -1,0 +1,539 @@
+/* ==========================================================================
+   CyberFest 2027 CTF — Challenge 18 (Echo Archive) Dedicated Stylesheet
+   ========================================================================== */
+
+.ea-shell {
+  flex: 1;
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: clamp(22px, 3vw, 38px) clamp(18px, 3vw, 40px) 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+.ea-main {
+  padding: clamp(24px, 3vw, 38px);
+  border-color: var(--ice-border);
+  min-height: calc(100vh - var(--nav-h) - 160px);
+  display: flex;
+  flex-direction: column;
+}
+
+.ea-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.mission-briefing {
+  margin-top: 18px;
+  font-size: 0.98rem;
+  color: var(--text-secondary);
+  line-height: 1.72;
+  max-width: 78ch;
+}
+
+.mission-briefing code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: rgba(134, 190, 206, 0.12);
+  color: var(--ice-bright);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.ea-instrument {
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--hairline);
+  background: radial-gradient(circle at 50% 0%, rgba(134, 190, 206, 0.08), rgba(6, 7, 9, 0.97) 72%);
+}
+
+.ea-hud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.ea-hud-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.ea-hud-readout strong {
+  color: var(--ice-bright);
+  font-weight: 600;
+}
+
+.ea-canvas-stage {
+  position: relative;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--ice-border);
+  background: #030508;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ea-canvas-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ea-controls-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ea-seg-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(6, 7, 9, 0.9);
+  overflow: hidden;
+}
+
+.ea-seg-btn {
+  padding: 7px 11px;
+  border: none;
+  border-right: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+
+.ea-seg-btn:last-child { border-right: none; }
+.ea-seg-btn:hover { background: rgba(134, 190, 206, 0.1); color: var(--text-primary); }
+.ea-seg-btn.is-active {
+  background: var(--ice-dim);
+  color: var(--ice-bright);
+  box-shadow: inset 0 -2px 0 var(--ice);
+}
+
+.ea-slider-group {
+  flex: 1;
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.ea-slider-group input[type='range'] {
+  width: 100%;
+  accent-color: var(--ice);
+  cursor: pointer;
+}
+
+/* Bit-Plane Selector Matrix */
+.ea-plane-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.ea-plane-bank {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(8, 11, 16, 0.9);
+}
+
+.ea-plane-title {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+/* Sonar Trilateration Layout */
+.ea-sonar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 18px;
+  align-items: start;
+}
+
+.ea-channel-card {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(8, 11, 16, 0.92);
+  margin-bottom: 10px;
+}
+
+.ea-channel-card.is-selected {
+  border-color: var(--ice);
+  box-shadow: 0 0 0 1px rgba(134, 190, 206, 0.25);
+}
+
+.ea-ch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  margin-bottom: 8px;
+}
+
+.ea-ch-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.ea-ping-log {
+  margin-top: 10px;
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: #040608;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+/* Tape Deck */
+.ea-tape-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(8, 11, 16, 0.92);
+  margin-bottom: 14px;
+}
+
+.ea-reel-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ea-reel {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--ice-border);
+  position: relative;
+  background: radial-gradient(circle, #18222e 24%, #080b10 26%, #0d131c 70%);
+}
+
+.ea-reel::before,
+.ea-reel::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 2px;
+  background: rgba(134, 190, 206, 0.55);
+  transform: translate(-50%, -50%);
+}
+
+.ea-reel::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.ea-reel.spin-fwd { animation: eaSpinFwd 1.4s linear infinite; }
+.ea-reel.spin-rev { animation: eaSpinRev 1.4s linear infinite; }
+
+@keyframes eaSpinFwd { to { transform: rotate(360deg); } }
+@keyframes eaSpinRev { to { transform: rotate(-360deg); } }
+
+/* Probe Log (Journal Node 5) */
+.ea-probe-log {
+  margin-top: 14px;
+  max-height: 230px;
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: #040608;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.ea-probe-entry {
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  word-break: break-all;
+}
+
+.ea-probe-entry:last-child { border-bottom: none; }
+
+/* X-Ray Tomography Grid (Node 6) */
+.ea-tomo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.ea-tomo-board {
+  display: grid;
+  grid-template-columns: 126px repeat(7, 46px);
+  gap: 4px;
+  align-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ea-tomo-corner {
+  height: 82px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--hairline);
+  background: rgba(8, 12, 18, 0.9);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 6px;
+}
+
+.ea-tomo-col-clue {
+  height: 82px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border-radius: 6px;
+  border: 1px solid var(--hairline);
+  background: rgba(8, 12, 18, 0.85);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ice-bright);
+  transition: all var(--t-fast);
+}
+
+.ea-tomo-col-clue.is-sat,
+.ea-tomo-row-clue.is-sat {
+  border-color: var(--mint-border);
+  background: rgba(92, 225, 184, 0.12);
+  color: var(--mint);
+}
+
+.ea-tomo-row-clue {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--hairline);
+  background: rgba(8, 12, 18, 0.85);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ice-bright);
+  transition: all var(--t-fast);
+}
+
+.ea-tomo-row-clue.is-offline {
+  border-style: dashed;
+  border-color: var(--amber-border);
+  background: rgba(240, 180, 90, 0.08);
+  color: var(--amber);
+  font-size: 0.64rem;
+  justify-content: center;
+}
+
+.ea-tomo-cell {
+  width: 46px;
+  height: 46px;
+  border-radius: 6px;
+  border: 1px solid rgba(134, 190, 206, 0.24);
+  background: #070b11;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: rgba(134, 190, 206, 0.5);
+  transition: all var(--t-fast);
+}
+
+.ea-tomo-cell:hover {
+  border-color: var(--ice);
+  background: rgba(134, 190, 206, 0.12);
+}
+
+.ea-tomo-cell.is-metal {
+  background: linear-gradient(135deg, rgba(134, 190, 206, 0.86), rgba(92, 225, 184, 0.78));
+  border-color: #aef4df;
+  box-shadow: 0 0 12px rgba(134, 190, 206, 0.35);
+  color: #04070b;
+}
+
+.ea-tomo-cell.is-air {
+  background: #040608;
+  border-color: rgba(255, 255, 255, 0.09);
+  color: rgba(240, 180, 90, 0.65);
+}
+
+.ea-diag-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.ea-diag-pill {
+  padding: 7px 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hairline);
+  background: rgba(8, 12, 18, 0.92);
+}
+
+/* Visited Trail & Gateways */
+.visited-trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.trail-chip {
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hairline);
+  background: rgba(16, 17, 19, 0.82);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  transition: all var(--t-fast);
+}
+
+.trail-chip:hover { border-color: var(--ice-border); color: var(--text-primary); }
+.trail-chip.is-current { border-color: var(--ice); background: var(--ice-dim); color: var(--ice-bright); }
+
+.next-gateway {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--mint-border);
+  background: linear-gradient(135deg, rgba(92, 225, 184, 0.12), rgba(16, 17, 19, 0.92));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  animation: cfRise 0.3s var(--ease-out) both;
+}
+
+.flag-reveal-box {
+  margin-top: 22px;
+  padding: 26px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--gold-border);
+  background: linear-gradient(135deg, rgba(232, 197, 107, 0.14), rgba(16, 17, 19, 0.95));
+  text-align: center;
+}
+
+.flag-reveal-code {
+  margin: 14px 0;
+  padding: 14px 18px;
+  border-radius: var(--r-sm);
+  border: 1px dashed var(--gold-border);
+  background: rgba(6, 7, 9, 0.95);
+  font-family: var(--font-mono);
+  font-size: 1.16rem;
+  color: var(--gold);
+  user-select: all;
+  word-break: break-all;
+}
+
+/* Sidebar */
+.ea-side { display: flex; flex-direction: column; gap: 16px; }
+.side-card { padding: 20px; }
+.page-hint-box {
+  padding: 13px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(6, 7, 9, 0.82);
+  margin-top: 10px;
+}
+.page-hint-box.is-unlocked { border-color: var(--amber-border); background: rgba(240, 180, 90, 0.08); }
+.notebook-item {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(6, 7, 9, 0.78);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  margin-top: 8px;
+}
+
+@media (max-width: 1080px) {
+  .ea-shell,
+  .ea-sonar-layout,
+  .ea-plane-controls {
+    grid-template-columns: 1fr;
+  }
+  .ea-tomo-board {
+    grid-template-columns: 96px repeat(7, 36px);
+  }
+  .ea-tomo-cell {
+    width: 36px;
+    height: 36px;
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "order": 6,
+  "slug": "prism-gateway",
+  "title": "Prism Gateway",
+  "domain": "web",
+  "difficulty": "medium",
+  "estimatedMinutes": 65,
+  "basePoints": 500,
+  "firstBloodBonus": 100,
+  "author": "DDC Web & Protocol Security Team · CBIT",
+  "flagMode": "dynamic_team",
+  "flagBodyPrefix": "prism_gateway",
+  "isActive": true,
+  "tags": ["HTTP/2 HPACK", "CBOR WebAuthn", "COSE Key", "RBAC Graph", "CSP LCG"],
+  "connectionInfo": "/c/prism-gateway",
+  "distFiles": [],
+  "description": "Prism Edge Gateway experienced a protocol desynchronization across its HTTP/2 multiplexer, FIDO2 attestation broker, zero-trust RBAC engine, and CSP nonce issuer. Calibrate the edge middleware pipeline, audit the binary web protocol captures, recover the nonce state, and produce a canonical edge signature.",
+  "hints": [
+    {
+      "id": "h1",
+      "order": 1,
+      "stage": 1,
+      "node": "ingress",
+      "label": "Edge Middleware — Permutation Search Hint",
+      "cost": 40,
+      "content": "There are 7! = 5,040 possible pipeline orderings of MW0..MW6. Copy the modules JSON and seed/target 32-bit states, test all 5,040 permutations using unsigned 32-bit arithmetic (>>> 0 / & 0xFFFFFFFF), and load the matching ordering into the pipeline bay."
+    },
+    {
+      "id": "h2",
+      "order": 2,
+      "stage": 2,
+      "node": "hpack",
+      "label": "HTTP/2 HPACK — Dynamic Table Indexing Hint",
+      "cost": 50,
+      "content": "Skip the 24-byte HTTP/2 connection preface, then parse 9-byte frames [len:24][type:8][flags:8][streamId:31]. Process type==0x01 (HEADERS) in exact stream order: 0x40 inserts a literal (name, value) at Dynamic Table index 62 (shifting older entries up by +1), and >=0x80 looks up an indexed entry. Collect x-shard-0..3 from streams carrying your edgeTenant, concatenate them, and XOR the 8 bytes with headerSalt+headerSalt."
+    },
+    {
+      "id": "h3",
+      "order": 3,
+      "stage": 3,
+      "node": "cbor",
+      "label": "WebAuthn CBOR — Attestation Validation Hint",
+      "cost": 60,
+      "content": "Parse webauthn_attest.cbor (e.g., Python cbor2.loads). For each of the 12 records, verify: (1) authData[0:32] == SHA256('prism.cyberfest.in'), (2) authData[32] == 0x45 (UP|UV|AT), and (3) attStmt['sig'] == HMAC_SHA256(hpackToken_utf8, authData + clientDataHash). On the single passing record, read credLen = uint16BE(authData[53:55]), credId = authData[55:55+credLen], and decode the trailing CBOR COSE_Key map to read key -2[:6]."
+    },
+    {
+      "id": "h4",
+      "order": 4,
+      "stage": 4,
+      "node": "rbac",
+      "label": "Zero-Trust RBAC — Deny Overrides Allow Hint",
+      "cost": 60,
+      "content": "For each principal, compute the full transitive closure of its roles via 'inherits'. A principal is allowed iff: tenant == requiredTenant, mfa == true, expiresEpoch > currentEpoch, NO inherited role has a DENY statement for vault:sign on RES_17, and AT LEAST ONE inherited role has an ALLOW statement with clearance >= minClearance."
+    },
+    {
+      "id": "h5",
+      "order": 5,
+      "stage": 5,
+      "node": "prng",
+      "label": "CSP Nonce LCG — 20-Bit Suffix Recovery Hint",
+      "cost": 70,
+      "content": "Fetch samples 0..3 to get 32-bit outputs y0, y1, y2, y3. The hidden state after step 0 is s0 = (y0 << 20) | low for some low in 0..1048575 (2^20). Loop over all 1,048,576 values of low, step s1 = (s0 * 25214903917 + 11) & ((1<<52)-1), check (s1 >> 20) == y1 and (s2 >> 20) == y2, then advance to steps 4 and 5!"
+    },
+    {
+      "id": "h6",
+      "order": 6,
+      "stage": 6,
+      "node": "edge",
+      "label": "Canonical Edge Signature — Raw Key Bytes Hint",
+      "cost": 80,
+      "content": "Pass the raw 32-byte binary SHA-256 digest of 'PRISM:edgeTenant:headerSalt:hpackToken' as the HMAC-SHA256 key (not hex ASCII). Verify edgeTenant is uppercase (PRISM-XXXX) and all hex strings are lowercase without '0x'."
+    }
+  ]
+}
