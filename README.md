@@ -37,4 +37,17 @@ node tools/serve.mjs
 - **Automated Tests & Deploy Check:**
   - `npm run emulator` — starts standalone emulators (`demo-cyberfest-2027`, ports `8180`/`9199`)
   - `npm run test:api` — runs end-to-end API tests against local emulators
+  - `npm run test:refresh` — checks failed-load recovery, single-flight polling, hidden-tab suspension and request timeouts
   - `npm run check:deploy` — verifies all `api/` routes under Vercel's `--no-experimental-require-module` flag
+
+## Scoreboard and arena refresh
+
+The desktop arena uses `/api/team/state` to share one team resolution and progress read between its HUD and challenge list. Authenticated responses remain `no-store`. Unchanged progress is cached internally by verified team ID and a revision advanced in the solve/hint transaction; authorization and bans are checked on every request. Public challenge metadata has a one-second instance cache.
+
+The scoreboard stores public per-team summaries and at most 128 chart points per team. Awards, hint charges and manual adjustments update the team and summary in the same transaction. Existing records are upgraded from their solve/hint ledger on first read; warm the scoreboard once in the target environment before the event. This first legacy upgrade can take longer than subsequent reads. External score-writing integrations must update this projection transactionally too, or rebuild it from the ledger before the event.
+
+Public scoreboard/status/announcement responses use a one-second Vercel CDN TTL. Standings additionally coalesce refreshes in a one-second instance cache. Verify actual `x-vercel-cache` behavior in a deployed preview; localhost does not emulate the CDN. No shared cache is enabled for private team data or challenge artifacts.
+
+Freezing persists a consistent snapshot of rankings, first bloods and graph history; live team scores continue to change privately. Unfreezing publishes current standings. An existing deployment already marked frozen without a saved snapshot must be unfrozen and frozen again after upgrade. Snapshot documents live under `ctfScoreboardSnapshots`; keep them server-only and include them in Firestore backups.
+
+Arena polling runs every three seconds and public standings every two seconds while visible, with bounded request timeouts, single-flight refresh, retry backoff, focus/online recovery and visible retry controls. Mission pages retry initial reads a limited number of times and offer a page retry after transient failures; submissions are never automatically replayed. Admin polling preserves edited config fields until saved.

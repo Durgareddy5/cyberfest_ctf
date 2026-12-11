@@ -3,6 +3,7 @@
  * Dynamically fetches public Firebase web config from /api/public-config (no hardcoded keys).
  */
 
+import { requestJSON } from './request.js';
 const FIREBASE_VERSION = '10.14.1';
 const APP_CDN = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/firebase-app.js`;
 const AUTH_CDN = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/firebase-auth.js`;
@@ -21,8 +22,7 @@ export async function initFirebaseClient() {
   if (initPromise) return initPromise;
 
   initPromise = (async () => {
-    const res = await fetch('/api/public-config', { cache: 'no-store' });
-    const meta = await res.json();
+    const meta = await requestJSON('/api/public-config', { cache: 'no-store' });
     cached.publicMeta = meta;
 
     if (!meta?.webConfigured || !meta?.firebaseConfig?.apiKey) {
@@ -53,7 +53,7 @@ export async function initFirebaseClient() {
       googleProvider: provider,
     };
     return cached;
-  })();
+  })().catch(err => { initPromise = null; throw err; });
 
   return initPromise;
 }

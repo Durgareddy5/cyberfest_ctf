@@ -3,6 +3,7 @@
  * Pages can register real live handlers (ls, open, submit, hint, score, view, etc.).
  */
 import { soundFX } from './fx/audio-synth.js';
+import { bindDialog } from './dialog.js';
 
 export class ConclaveTerminal {
   constructor(opts = {}) {
@@ -40,6 +41,7 @@ export class ConclaveTerminal {
     this.backdrop = backdrop;
     this.outputEl = backdrop.querySelector('#cf-term-output');
     this.inputEl = backdrop.querySelector('#cf-term-input');
+    this.dialog = bindDialog(backdrop, this.inputEl);
 
     backdrop.querySelector('#cf-term-close').addEventListener('click', () => this.close());
     backdrop.addEventListener('click', (e) => {
@@ -166,14 +168,13 @@ export class ConclaveTerminal {
 
   open() {
     this.isOpen = true;
-    this.backdrop.classList.add('open');
+    this.dialog.open();
     soundFX.click();
-    setTimeout(() => this.inputEl.focus(), 40);
   }
 
   close() {
     this.isOpen = false;
-    this.backdrop.classList.remove('open');
+    this.dialog.close();
   }
 
   toggle() {

@@ -12,6 +12,8 @@ import { bindSoundToggleButton, soundFX } from '../fx/audio-synth.js';
 import { triggerFlagBurst, showToast } from '../fx/celebrations.js';
 import { initTerminal } from '../terminal.js';
 import { subscribeAuth } from '../firebase-client.js';
+import { requestJSON } from '../request.js';
+import { createRefreshLoop } from '../refresh-loop.js';
 
 injectBrandEmblems();
 startISTFooterClock();
@@ -102,9 +104,7 @@ let lastSyncMs = Date.now();
 
 async function fetchStatus() {
   try {
-    const res = await fetch('/api/status', { cache: 'no-store' });
-    const data = await res.json();
-    if (!data.ok) return;
+    const data = await requestJSON('/api/status');
 
     serverEvent = data.event;
     lastSyncMs = Date.now();
@@ -138,8 +138,10 @@ async function fetchStatus() {
     const solvesEl = document.getElementById('hud-solves-count');
     if (teamsEl) teamsEl.textContent = String(data.stats?.teamsCount ?? 0);
     if (solvesEl) solvesEl.textContent = String(data.stats?.totalSolves ?? 0);
-  } catch {
-    // Keep last state silently
+  } catch (err) {
+    const status = document.getElementById('intel-status-text');
+    if (status) status.textContent = serverEvent ? 'CONNECTION INTERRUPTED · RETRYING' : 'UNABLE TO CONNECT · RETRYING';
+    throw err;
   }
 }
 
@@ -156,8 +158,10 @@ function tickCountdown() {
   document.getElementById('cd-secs').textContent = parts.seconds;
 }
 
-fetchStatus();
-setInterval(fetchStatus, 15000);
+const statusRefresh = createRefreshLoop(fetchStatus, { intervalMs: 5000 });
+void statusRefresh.start();
+window.addEventListener('pagehide', () => statusRefresh.stop());
+window.addEventListener('pageshow', e => { if (e.persisted) void statusRefresh.start(); });
 setInterval(tickCountdown, 250);
 
 // Update nav/hero CTA if already signed in with Google
