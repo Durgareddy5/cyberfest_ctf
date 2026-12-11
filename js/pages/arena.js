@@ -16,6 +16,8 @@ import { triggerFlagBurst, showToast, showFirstBloodOverlay, showConfirmDialog, 
 import { initTerminal } from '../terminal.js';
 import { waitForAuthUser, signOutUser } from '../firebase-client.js';
 import { apiRequest } from '../api-client.js';
+import { createRefreshLoop } from '../refresh-loop.js';
+import { bindDialog } from '../dialog.js';
 
 injectBrandEmblems();
 startISTFooterClock();
@@ -37,6 +39,8 @@ const state = {
   viewMode: 'grid', // 'grid' | 'graph'
   openChalId: null,
 };
+let stateRevision = 0;
+let authReady = false;
 
 // Render Domain Filter Pills
 const domainFiltersEl = document.getElementById('domain-filters');
@@ -97,19 +101,24 @@ document.getElementById('btn-signout').addEventListener('click', async () => {
 
 // Announcements Drawer
 const annDrawer = document.getElementById('ann-drawer');
+const announcementDialog = bindDialog(annDrawer);
 document.getElementById('btn-announcements').addEventListener('click', () => {
-  annDrawer.classList.add('open');
+  announcementDialog.open();
 });
-document.getElementById('ann-close').addEventListener('click', () => annDrawer.classList.remove('open'));
+document.getElementById('ann-close').addEventListener('click', () => announcementDialog.close());
 annDrawer.addEventListener('click', (e) => {
-  if (e.target === annDrawer) annDrawer.classList.remove('open');
+  if (e.target === annDrawer) announcementDialog.close();
 });
 
 // Challenge Drawer
 const chalDrawer = document.getElementById('chal-drawer');
+const challengeDialog = bindDialog(chalDrawer, () => {
+  const input = document.getElementById('drawer-flag-input');
+  return input.disabled ? document.getElementById('drawer-close') : input;
+});
 function closeChallengeDrawer() {
   state.openChalId = null;
-  chalDrawer.classList.remove('open');
+  challengeDialog.close();
 }
 document.getElementById('drawer-close').addEventListener('click', closeChallengeDrawer);
 chalDrawer.addEventListener('click', (e) => {
@@ -117,8 +126,9 @@ chalDrawer.addEventListener('click', (e) => {
 });
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    if (window.__cfTerminal?.isOpen) return;
     closeChallengeDrawer();
-    annDrawer.classList.remove('open');
+    announcementDialog.close();
   }
 });
 
@@ -205,7 +215,7 @@ function renderChallenges() {
       const diff = DIFFICULTY_META[c.difficulty] || DIFFICULTY_META.easy;
       const isMyFb = c.solveMeta?.isFirstBlood;
       return `
-        <article class="chal-card ${c.solved ? 'is-solved' : ''} ${isMyFb ? 'is-fb' : ''}" data-chal-id="${escapeHtml(c.id)}">
+        <article class="chal-card ${c.solved ? 'is-solved' : ''} ${isMyFb ? 'is-fb' : ''}" data-chal-id="${escapeHtml(c.id)}" tabindex="0" role="button" aria-label="Open ${escapeHtml(c.title)}">
           <div class="chal-top">
             <span class="font-mono ice" style="font-size:0.72rem;letter-spacing:0.12em">${dom.code} // ${dom.short}</span>
             <span class="cf-pill ${diff.cls}">${diff.label}</span>
@@ -237,6 +247,9 @@ function renderChallenges() {
     .join('');
 
   gridEl.querySelectorAll('.chal-card').forEach((card) => {
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChallenge(card.dataset.chalId); }
+    });
     card.addEventListener('click', () => openChallenge(card.dataset.chalId));
   });
 
@@ -382,8 +395,7 @@ function openChallenge(chalId) {
     flagInput.placeholder = 'DDC{...}';
   }
 
-  chalDrawer.classList.add('open');
-  if (!c.solved) setTimeout(() => flagInput.focus(), 60);
+  challengeDialog.open();
 }
 
 async function handleHintUnlock(challengeId, hintId, cost) {
@@ -411,11 +423,25 @@ async function handleHintUnlock(challengeId, hintId, cost) {
     soundFX.hintUnlock();
     showToast({
       title: 'HINT UNLOCKED',
-      message: `-${res.cost} pts deducted. New score: ${res.newScore} pts.`,
+      message: res.alreadyUnlocked ? `Already unlocked. Team score: ${res.newScore} pts.` : `-${res.cost} pts deducted. New score: ${res.newScore} pts.`,
       severity: 'warning',
     });
-    await refreshAll();
+    stateRevision++;
+    if (state.me?.team) {
+      state.me.team.score = res.newScore;
+      state.me.team.hintSpend = res.newHintSpend;
+    }
+    const challenge = state.challenges.find(c => c.id === challengeId);
+    const hint = challenge?.hints.find(h => h.id === hintId);
+    if (hint) { hint.unlocked = true; hint.content = res.content; }
+    if (challenge && !res.alreadyUnlocked) {
+      challenge.hintsSpent += res.cost;
+      challenge.effectivePoints = Math.max(0, challenge.basePoints - challenge.hintsSpent);
+    }
+    renderHud();
+    renderChallenges();
     openChallenge(challengeId);
+    void refreshAll();
   } catch (err) {
     showToast({ title: 'HINT FAILED', message: err.message, severity: 'error' });
   }
@@ -449,8 +475,20 @@ async function submitFlag(challengeId, flag, originBtn = null) {
         soundFX.flagCorrect();
         showToast({ title: 'FLAG CAPTURED', message: res.message, severity: 'success' });
       }
-      await refreshAll();
+      stateRevision++;
+      if (!res.alreadySolved && state.me?.team) {
+        state.me.team.score = res.newScore;
+        state.me.team.solveCount = res.newSolveCount;
+        const challenge = state.challenges.find(c => c.id === challengeId);
+        if (challenge) {
+          challenge.solved = true;
+          challenge.solveMeta = { awardedPoints: res.awardedPoints, isFirstBlood: res.isFirstBlood, solvedAt: Date.now(), solvedByName: state.me.user?.name || '' };
+        }
+      }
+      renderHud();
+      renderChallenges();
       if (state.openChalId === challengeId) openChallenge(challengeId);
+      void refreshAll();
       return res;
     } else {
       if (feedback) {
@@ -745,24 +783,50 @@ const arenaGraph = new ArenaNodeGraph(
 );
 
 // Data Sync
-async function refreshAll(announceNew = false) {
-  const [meRes, chalRes, annRes] = await Promise.all([
-    apiRequest('/api/team/me'),
-    apiRequest('/api/team/challenges'),
-    apiRequest('/api/team/announcements', { auth: false }),
-  ]);
-
-  state.me = meRes;
-  state.event = chalRes.event || meRes.event;
+async function refreshArena() {
+  if (!authReady) {
+    const user = await waitForAuthUser();
+    if (!user) throw Object.assign(new Error('Please sign in.'), { status: 401 });
+    authReady = true;
+  }
+  const revision = stateRevision;
+  const data = await apiRequest('/api/team/state');
+  if (revision !== stateRevision) return; // A confirmed mutation supersedes this response.
+  state.me = data.me;
+  state.event = data.arena.event;
   state.lastSyncMs = Date.now();
-  state.locked = Boolean(chalRes.locked);
-  state.lockReason = chalRes.lockReason || '';
-  state.challenges = chalRes.challenges || [];
+  state.locked = Boolean(data.arena.locked);
+  state.lockReason = data.arena.lockReason || '';
+  const signature = JSON.stringify([data.arena.locked, data.arena.challenges]);
+  state.challenges = data.arena.challenges || [];
 
   renderHud();
-  renderChallenges();
-  renderAnnouncements(annRes.announcements || [], announceNew);
+  if (signature !== state.challengeSignature) {
+    state.challengeSignature = signature;
+    renderChallenges();
+  }
 }
+const syncMeta = document.getElementById('arena-sync-meta');
+const retryButton = document.getElementById('arena-retry');
+const arenaRefresh = createRefreshLoop(refreshArena, {
+  intervalMs: 3000,
+  onSuccess() { syncMeta.textContent = 'Live · syncing every 3s'; retryButton.hidden = true; },
+  onError(err) {
+    if (err.status === 401 || err.status === 403) { window.location.href = '/login.html'; return false; }
+    syncMeta.textContent = state.me ? 'Connection interrupted · showing last received data · retrying…' : 'Could not load arena · retrying…';
+    retryButton.hidden = false;
+  },
+});
+let announcementsLoaded = false;
+const announcementRefresh = createRefreshLoop(async () => {
+  const data = await apiRequest('/api/team/announcements', { auth: false });
+  renderAnnouncements(data.announcements || [], announcementsLoaded);
+  announcementsLoaded = true;
+}, { intervalMs: 10000 });
+const refreshAll = () => Promise.all([arenaRefresh.refresh(), announcementRefresh.refresh()]);
+retryButton.addEventListener('click', () => void refreshAll());
+window.addEventListener('pagehide', () => { arenaRefresh.stop(); announcementRefresh.stop(); });
+window.addEventListener('pageshow', e => { if (e.persisted) { void arenaRefresh.start(); void announcementRefresh.start(); } });
 
 // Live clock tick
 setInterval(() => {
@@ -829,20 +893,8 @@ terminal.register('score', 'Show team score and rank', () => {
 
 // Boot
 async function boot() {
-  const user = await waitForAuthUser();
-  if (!user) {
-    window.location.href = '/login.html';
-    return;
-  }
-  try {
-    await refreshAll(false);
-    setInterval(() => refreshAll(true).catch(() => {}), 15000);
-  } catch (err) {
-    showToast({ title: 'ARENA ACCESS', message: err.message, severity: 'error', durationMs: 8000 });
-    setTimeout(() => {
-      if (err.status === 401 || err.status === 403) window.location.href = '/login.html';
-    }, 2200);
-  }
+  void arenaRefresh.start();
+  void announcementRefresh.start();
 }
 
 boot();

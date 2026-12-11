@@ -1,6 +1,8 @@
 import { getDb, isFirebaseAdminConfigured } from '../lib/firebase-admin.js';
-import { DEFAULT_EVENT_CONFIG, normalizeEventConfig, computeEventClock } from '../lib/scoring.js';
-import { json, handleOptions, serializeTimestamp } from '../lib/http.js';
+import { DEFAULT_EVENT_CONFIG, computeEventClock } from '../lib/scoring.js';
+import { json, handleOptions, serializeTimestamp, PUBLIC_CACHE_HEADERS } from '../lib/http.js';
+import { getPublicScoreboard } from '../lib/scoreboard.js';
+import { getActiveChallenges } from '../lib/arena-data.js';
 
 export function OPTIONS() {
   return handleOptions();
@@ -24,25 +26,15 @@ export async function GET() {
 
   try {
     const db = getDb();
-    const [cfgSnap, teamsSnap, chalSnap, annSnap] = await Promise.all([
-      db.collection('ctfConfig').doc('event').get(),
-      db.collection('teams').get(),
-      db.collection('ctfChallenges').where('isActive', '==', true).get(),
+    const [board, chalSnap, annSnap] = await Promise.all([
+      getPublicScoreboard(db),
+      getActiveChallenges(db),
       db.collection('ctfAnnouncements').orderBy('createdAt', 'desc').limit(1).get().catch(() => ({ empty: true, docs: [] })),
     ]);
 
-    const config = normalizeEventConfig(cfgSnap.exists ? cfgSnap.data() : null);
-    const clock = computeEventClock(config);
-
-    let teamsCount = 0;
-    let totalSolves = 0;
-    for (const doc of teamsSnap.docs) {
-      const d = doc.data();
-      if (!d.banned && !d.isAdminTeam) {
-        teamsCount += 1;
-        totalSolves += Number(d.solveCount || 0);
-      }
-    }
+    const clock = board.event;
+    const teamsCount = board.rankings.length;
+    const totalSolves = board.rankings.reduce((sum, team) => sum + team.solveCount, 0);
 
     let latestAnnouncement = null;
     if (!annSnap.empty) {
@@ -68,7 +60,7 @@ export async function GET() {
         totalSolves,
       },
       latestAnnouncement,
-    });
+    }, 200, PUBLIC_CACHE_HEADERS);
   } catch (err) {
     return json(
       {

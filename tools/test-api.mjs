@@ -22,10 +22,12 @@ const teamMe = await import('../lib/handlers/team/me.js');
 const teamChallenges = await import('../lib/handlers/team/challenges.js');
 const teamSubmit = await import('../lib/handlers/team/submit.js');
 const teamHint = await import('../lib/handlers/team/hint.js');
+const teamState = await import('../lib/handlers/team/state.js');
 const scoreboardApi = await import('../api/scoreboard.js');
 const adminEvent = await import('../lib/handlers/admin/event.js');
 const adminTeams = await import('../lib/handlers/admin/teams.js');
 const adminChallenges = await import('../lib/handlers/admin/challenges.js');
+const { invalidateScoreboard } = await import('../lib/scoreboard.js');
 
 const auth = getAdminAuth();
 const db = getDb();
@@ -66,16 +68,23 @@ async function call(mod, method, path, who, body) {
 }
 
 let passed = 0;
+let failed = 0;
 async function check(title, fn) {
-  await fn();
-  passed += 1;
-  console.log('  ✓', title);
+  try {
+    await fn();
+    passed += 1;
+    console.log('  ✓', title);
+  } catch (err) {
+    failed += 1;
+    console.error('  ✗', title, '\n   ', err.message);
+  }
 }
 
 console.log('CyberFest 2027 CTF API Tests');
 
 await check('signed-out calls to team and admin endpoints are rejected (401)', async () => {
   assert.equal((await call(teamMe, 'GET', '/api/team/me')).status, 401);
+  assert.equal((await call(teamState, 'GET', '/api/team/state')).status, 401);
   assert.equal((await call(adminEvent, 'GET', '/api/admin/event')).status, 401);
 });
 
@@ -153,7 +162,169 @@ await check('wrong flag rejected, hint deducts score immediately, correct flag g
   assert.equal(sb.body.rankings[0].score, 870);
 });
 
+await check('combined arena agrees with legacy views and reuses unchanged team progress', async () => {
+  const combined = await call(teamState, 'GET', '/api/team/state', 'bob');
+  assert.equal(combined.status, 200);
+  const me = await call(teamMe, 'GET', '/api/team/me', 'bob');
+  const challenges = await call(teamChallenges, 'GET', '/api/team/challenges', 'bob');
+  assert.deepEqual(combined.body.me.solvedIds, me.body.solvedIds);
+  assert.equal(combined.body.me.team.score, me.body.team.score);
+  assert.deepEqual(combined.body.arena.challenges, challenges.body.challenges);
+  const original = db.collection;
+  let reads = 0;
+  db.collection = function(name) {
+    if (name === 'ctfSolves' || name === 'ctfHintUnlocks') reads++;
+    return original.call(this, name);
+  };
+  try {
+    assert.equal((await call(teamState, 'GET', '/api/team/state', 'bob')).status, 200);
+    assert.equal(reads, 0);
+  } finally { db.collection = original; }
+  const response = await teamState.GET(new Request('http://localhost/api/team/state', { headers: { authorization: 'Bearer ' + (await token('bob')).idToken } }));
+  assert.match(response.headers.get('cache-control'), /no-store/);
+  const publicResponse = await scoreboardApi.GET();
+  assert.match(publicResponse.headers.get('vercel-cdn-cache-control'), /s-maxage=1/);
+});
+
+await check('admin hint edit preserves stable IDs and stage/node routing', async () => {
+  const ref = db.collection('ctfChallenges').doc('kernel-escape');
+  await ref.update({ hints: [{ id: 'h1', order: 1, label: 'Slab Hint', cost: 80, stage: 2, node: 'lattice' }] });
+  const listing = await call(adminChallenges, 'GET', '/api/admin/challenges', 'organiser');
+  const hint = listing.body.challenges.find(c => c.id === 'kernel-escape').hints[0];
+  assert.equal(hint.stage, 2);
+  assert.equal(hint.node, 'lattice');
+  await call(adminChallenges, 'PATCH', '/api/admin/challenges', 'organiser', { id: 'kernel-escape', hints: [{ ...hint, label: 'Edited hint' }] });
+  const saved = (await ref.get()).data().hints[0];
+  assert.equal(saved.id, 'h1');
+  assert.equal(saved.stage, 2);
+  assert.equal(saved.node, 'lattice');
+});
+
+await check('warm scoreboard requests do not reread solve/hint collections', async () => {
+  await call(scoreboardApi, 'GET', '/api/scoreboard');
+  const original = db.collection;
+  let ledgerReads = 0;
+  db.collection = function (name) {
+    if (name === 'ctfSolves' || name === 'ctfHintUnlocks') ledgerReads++;
+    return original.call(this, name);
+  };
+  try {
+    const res = await call(scoreboardApi, 'GET', '/api/scoreboard');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.rankings[0].firstBloodCount, 1);
+    assert.equal(res.body.rankings[0].hintSpend, 80);
+    assert.equal(res.body.timeline[0].points.at(-1).score, res.body.rankings[0].score);
+    assert.equal(ledgerReads, 0, 'scoreboard still reads historical collections');
+  } finally { db.collection = original; }
+});
+
+await check('legacy scoreboard rows upgrade without losing score, first blood or history', async () => {
+  const alice = await token('alice');
+  const ref = db.collection('scoreboard').doc(alice.uid);
+  await ref.set({ name: 'Byte Busters', score: 870, solveCount: 1 });
+  invalidateScoreboard(db);
+  const board = await call(scoreboardApi, 'GET', '/api/scoreboard');
+  assert.equal(board.status, 200);
+  assert.equal(board.body.rankings[0].score, 870);
+  assert.equal(board.body.rankings[0].firstBloodCount, 1);
+  assert.equal(board.body.rankings[0].domainSolves.pwn, 1);
+  assert.equal(board.body.timeline[0].points.at(-1).score, 870);
+  assert.equal((await ref.get()).data().schemaVersion, 1);
+});
+
+await check('free hints refresh progress immediately and cached hints stay within their team', async () => {
+  const listing = await call(adminChallenges, 'GET', '/api/admin/challenges', 'organiser');
+  const challenge = listing.body.challenges.find(c => c.id === 'kernel-escape');
+  await call(adminChallenges, 'PATCH', '/api/admin/challenges', 'organiser', { id: challenge.id, hints: [...challenge.hints, { id: 'free', label: 'Clarification', cost: 0, content: 'Public clarification.' }] });
+  await call(teamState, 'GET', '/api/team/state', 'bob');
+  const hint = await call(teamHint, 'POST', '/api/team/hint', 'bob', { challengeId: challenge.id, hintId: 'free' });
+  assert.equal(hint.status, 200);
+  const updated = await call(teamState, 'GET', '/api/team/state', 'bob');
+  assert.ok(updated.body.me.unlockedHints.some(h => h.hintId === 'free'));
+  const other = await call(adminTeams, 'POST', '/api/admin/teams', 'organiser', { action: 'create', name: 'Other Team', memberEmails: ['charlie@example.com'] });
+  assert.equal(other.status, 201);
+  const separate = await call(teamState, 'GET', '/api/team/state', 'charlie');
+  assert.equal(separate.status, 200);
+  assert.equal(separate.body.me.unlockedHints.length, 0);
+  assert.notEqual(separate.body.me.team.id, updated.body.me.team.id);
+  // Remove only this fixture team so existing scoreboard/ban assertions remain exact.
+  await call(adminTeams, 'DELETE', '/api/admin/teams', 'organiser', { teamId: other.body.id });
+});
+
+await check('invalid event numbers and manual scores are rejected without changing state', async () => {
+  const before = await call(adminEvent, 'GET', '/api/admin/event', 'organiser');
+  const bad = await call(adminEvent, 'POST', '/api/admin/event', 'organiser', { action: 'update_config', durationMinutes: 'invalid' });
+  assert.equal(bad.status, 400);
+  const after = await call(adminEvent, 'GET', '/api/admin/event', 'organiser');
+  assert.equal(after.body.event.durationMinutes, before.body.event.durationMinutes);
+  const alice = await token('alice');
+  assert.equal((await call(adminTeams, 'PATCH', '/api/admin/teams', 'organiser', { teamId: alice.uid, scoreDelta: 'invalid' })).status, 400);
+  assert.equal((await db.collection('teams').doc(alice.uid).get()).data().score, 870);
+});
+
+await check('pause locks the arena, submissions and hints; resume restores play', async () => {
+  assert.equal((await call(adminEvent, 'POST', '/api/admin/event', 'organiser', { action: 'pause' })).status, 200);
+  assert.equal((await call(teamState, 'GET', '/api/team/state', 'bob')).body.arena.locked, true);
+  assert.equal((await call(teamSubmit, 'POST', '/api/team/submit', 'bob', { challengeId: 'kernel-escape', flag: 'DDC{kernel_owned_2027}' })).status, 403);
+  assert.equal((await call(teamHint, 'POST', '/api/team/hint', 'bob', { challengeId: 'kernel-escape', hintId: 'h1' })).status, 403);
+  assert.equal((await call(adminEvent, 'POST', '/api/admin/event', 'organiser', { action: 'resume' })).status, 200);
+  assert.equal((await call(teamState, 'GET', '/api/team/state', 'bob')).body.arena.locked, false);
+});
+
+await check('freeze holds public scores and history until explicitly unfrozen', async () => {
+  const alice = await token('alice');
+  await call(adminEvent, 'POST', '/api/admin/event', 'organiser', { action: 'update_config', scoreboardFrozen: true });
+  const before = await call(scoreboardApi, 'GET', '/api/scoreboard');
+  await call(adminTeams, 'PATCH', '/api/admin/teams', 'organiser', { teamId: alice.uid, scoreDelta: 25 });
+  const frozen = await call(scoreboardApi, 'GET', '/api/scoreboard');
+  assert.equal(frozen.body.frozen, true);
+  assert.deepEqual(frozen.body.rankings, before.body.rankings);
+  assert.deepEqual(frozen.body.timeline, before.body.timeline);
+  await call(adminEvent, 'POST', '/api/admin/event', 'organiser', { action: 'update_config', scoreboardFrozen: false });
+  const after = await call(scoreboardApi, 'GET', '/api/scoreboard');
+  assert.equal(after.body.rankings[0].score, before.body.rankings[0].score + 25);
+});
+
+await check('concurrent duplicate solves and hint unlocks award or charge exactly once', async () => {
+  const alice = await token('alice');
+  const created = await call(adminChallenges, 'POST', '/api/admin/challenges', 'organiser', {
+    title: 'Race Condition', slug: 'race-condition', domain: 'web', difficulty: 'easy',
+    flag: 'DDC{only_once}', hints: [{ id: 'r1', label: 'Race Hint', cost: 10, content: 'Lock it.' }],
+  });
+  assert.equal(created.status, 201);
+  const teamRef = db.collection('teams').doc(alice.uid);
+  const start = (await teamRef.get()).data();
+
+  const hints = await Promise.all(Array.from({ length: 5 }, () =>
+    call(teamHint, 'POST', '/api/team/hint', 'bob', { challengeId: 'race-condition', hintId: 'r1' })));
+  assert.equal(hints.filter(r => r.status === 200 && !r.body.alreadyUnlocked).length, 1);
+  const unlocks = await db.collection('ctfHintUnlocks').where('teamId', '==', alice.uid).where('challengeId', '==', 'race-condition').get();
+  assert.equal(unlocks.size, 1);
+
+  const solves = await Promise.all(Array.from({ length: 5 }, () =>
+    call(teamSubmit, 'POST', '/api/team/submit', 'bob', { challengeId: 'race-condition', flag: 'DDC{only_once}' })));
+  const awarded = solves.filter(r => r.status === 200 && r.body.correct && !r.body.alreadySolved);
+  assert.equal(awarded.length, 1);
+  const end = (await teamRef.get()).data();
+  assert.equal(end.solveCount, start.solveCount + 1);
+  assert.equal(end.score, start.score - 10 + awarded[0].body.awardedPoints);
+  const sb = await call(scoreboardApi, 'GET', '/api/scoreboard');
+  assert.equal(sb.body.rankings.find(r => r.id === alice.uid).score, end.score);
+});
+
+await check('a scoreboard frozen before snapshots existed still serves standings', async () => {
+  await db.collection('ctfConfig').doc('event').set({ scoreboardFrozen: true, scoreboardSnapshotId: null }, { merge: true });
+  invalidateScoreboard(db);
+  const sb = await call(scoreboardApi, 'GET', '/api/scoreboard');
+  assert.equal(sb.status, 200);
+  assert.equal(sb.body.frozen, true);
+  assert.ok(sb.body.rankings.length > 0);
+  await call(adminEvent, 'POST', '/api/admin/event', 'organiser', { action: 'update_config', scoreboardFrozen: false });
+});
+
 await check('admin ban removes team from scoreboard & blocks submissions', async () => {
+  // Clean up even when the preceding freeze regression fails on the baseline.
+  await call(adminEvent, 'POST', '/api/admin/event', 'organiser', { action: 'update_config', scoreboardFrozen: false });
   const alice = await token('alice');
   const banned = await call(adminTeams, 'PATCH', '/api/admin/teams', 'organiser', {
     teamId: alice.uid,
@@ -170,7 +341,8 @@ await check('admin ban removes team from scoreboard & blocks submissions', async
     flag: 'DDC{kernel_owned_2027}',
   });
   assert.equal(blocked.status, 403);
+  assert.equal((await call(teamState, 'GET', '/api/team/state', 'bob')).status, 403);
 });
 
-console.log(`\n${passed} checks passed.`);
-process.exit(0);
+console.log(`\n${passed} checks passed, ${failed} failed.`);
+process.exit(failed ? 1 : 0);

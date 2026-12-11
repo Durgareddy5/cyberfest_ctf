@@ -10,6 +10,7 @@ import { bindSoundToggleButton, soundFX } from '/js/fx/audio-synth.js';
 import { triggerFlagBurst, showToast, showFirstBloodOverlay, showConfirmDialog, escapeHtml } from '/js/fx/celebrations.js';
 import { initTerminal } from '/js/terminal.js';
 import { waitForAuthUser, getIdToken } from '/js/firebase-client.js';
+import { requestJSON, readWithRetry } from '/js/request.js';
 
 export { soundFX, triggerFlagBurst, showToast, showFirstBloodOverlay, showConfirmDialog, scrambleText, escapeHtml };
 
@@ -21,7 +22,20 @@ export async function createMissionContext({ slug, node, entryLabel = 'Ingress' 
   initReticle();
   initTerminal({ prompt: `${slug}@cyberfest27:~$` });
 
-  const user = await waitForAuthUser();
+  const retryNotice = () => {
+    let notice = document.getElementById('mission-sync-notice');
+    if (!notice) {
+      notice = document.createElement('p');
+      notice.id = 'mission-sync-notice';
+      notice.className = 'font-mono muted';
+      notice.setAttribute('role', 'status');
+      document.getElementById('mission-main')?.prepend(notice);
+    }
+    notice.textContent = 'Connection interrupted · retrying this read…';
+  };
+  let user;
+  try { user = await readWithRetry(() => waitForAuthUser(), retryNotice); }
+  catch (err) { renderAccessError(err); return null; }
   if (!user) {
     window.location.href = '/login.html';
     return null;
@@ -84,14 +98,15 @@ export async function createMissionContext({ slug, node, entryLabel = 'Ingress' 
     if (passToken) headers['X-Stage-Token'] = passToken;
     if (body !== undefined) headers['Content-Type'] = 'application/json';
 
-    const res = await fetch(url, {
+    const options = {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
       cache: 'no-store',
-    });
+    };
 
     if (binary) {
+      const res = await fetch(url, { ...options, signal: AbortSignal.timeout(20000) });
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
         throw Object.assign(new Error(errData.error || `Download failed (${res.status})`), { status: res.status });
@@ -99,15 +114,7 @@ export async function createMissionContext({ slug, node, entryLabel = 'Ingress' 
       return res.blob();
     }
 
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw Object.assign(new Error(data.error || `Request failed (${res.status})`), {
-        status: res.status,
-        code: data.code,
-        data,
-      });
-    }
-    return data;
+    return requestJSON(url, options);
   }
 
   function renderNotebook() {
@@ -204,7 +211,7 @@ export async function createMissionContext({ slug, node, entryLabel = 'Ingress' 
           soundFX.hintUnlock();
           showToast({
             title: 'NODE HINT UNLOCKED',
-            message: `-${res.cost} pts deducted. Team score: ${res.newScore} pts.`,
+            message: res.alreadyUnlocked ? `Already unlocked. Team score: ${res.newScore} pts.` : `-${res.cost} pts deducted. Team score: ${res.newScore} pts.`,
             severity: 'warning',
           });
           const scoreEl = document.getElementById('nav-team-score');
@@ -313,6 +320,13 @@ export async function createMissionContext({ slug, node, entryLabel = 'Ingress' 
         </div>
       `;
     }
+    if (!err.status || [408, 429, 500, 502, 503, 504].includes(err.status)) {
+      const retry = document.createElement('button');
+      retry.className = 'cf-btn cf-ice-btn';
+      retry.textContent = 'Retry this page';
+      retry.addEventListener('click', () => window.location.reload());
+      panel.appendChild(retry);
+    }
   }
 
   function showNextGateway(nextUrl, titleText = 'Enter Next Node →') {
@@ -331,7 +345,7 @@ export async function createMissionContext({ slug, node, entryLabel = 'Ingress' 
 
   // Resolve current player/team first
   try {
-    const me = await missionFetch('/api/team/me');
+    const me = await readWithRetry(() => missionFetch('/api/team/me'), retryNotice);
     teamId = me.team?.id || (me.isAdmin ? `admin_${me.user?.uid}` : me.user?.uid || 'anon');
     teamName = me.team?.name || '';
     const scoreEl = document.getElementById('nav-team-score');
@@ -347,7 +361,8 @@ export async function createMissionContext({ slug, node, entryLabel = 'Ingress' 
   let nodeData = null;
   const passToken = getPassToken(node);
   try {
-    nodeData = await missionFetch(`/api/challenges/${slug}?node=${encodeURIComponent(node)}`, { passToken });
+    nodeData = await readWithRetry(() => missionFetch(`/api/challenges/${slug}?node=${encodeURIComponent(node)}`, { passToken }), retryNotice);
+    document.getElementById('mission-sync-notice')?.remove();
     const prog = loadProgress();
     const visit = prog.visited.find((v) => v.node === node);
     if (visit && nodeData.nodeTitle) {
