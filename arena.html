@@ -80,6 +80,10 @@
 
     <!-- Main Arena Content -->
     <main class="cf-container" style="flex:1">
+      <div class="font-mono muted" style="display:flex;align-items:center;gap:12px;margin-top:12px;font-size:0.74rem">
+        <span id="arena-sync-meta" role="status" aria-live="polite">Connecting to arena…</span>
+        <button type="button" id="arena-retry" class="cf-btn cf-btn-sm" hidden>Retry now</button>
+      </div>
       <div class="arena-toolbar" id="arena-toolbar">
         <div class="filter-pills" id="domain-filters"></div>
 

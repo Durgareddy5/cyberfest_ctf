@@ -2,9 +2,10 @@
  * Authenticated Fetch Wrapper for CyberFest 2027 Vercel Node.js APIs.
  */
 import { getIdToken } from './firebase-client.js';
+import { requestJSON } from './request.js';
 
 export async function apiRequest(url, options = {}) {
-  const { method = 'GET', body = undefined, auth = true } = options;
+  const { method = 'GET', body = undefined, auth = true, timeoutMs, signal } = options;
   const headers = {
     Accept: 'application/json',
   };
@@ -24,20 +25,11 @@ export async function apiRequest(url, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(url, {
+  return requestJSON(url, {
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
-    cache: 'no-store',
+    cache: auth ? 'no-store' : 'default',
+    timeoutMs, signal,
   });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw Object.assign(new Error(data?.error || `Request failed (${res.status})`), {
-      status: res.status,
-      code: data?.code || 'API_ERROR',
-      data,
-    });
-  }
-  return data;
 }

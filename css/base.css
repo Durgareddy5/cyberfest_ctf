@@ -22,6 +22,11 @@ html {
   color-scheme: dark;
 }
 
+/* Component display rules must respect native hidden state (retry controls). */
+[hidden] {
+  display: none !important;
+}
+
 body {
   min-height: 100vh;
   background: var(--bg-void);

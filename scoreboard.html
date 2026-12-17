@@ -66,7 +66,8 @@
             <div class="font-mono ice" style="font-size:0.72rem;letter-spacing:0.14em">LIVE PROGRESSION · TOP TEAMS</div>
             <h2 class="font-display" style="font-size:1.25rem;margin-top:3px">Score Trajectory Timeline</h2>
           </div>
-          <span class="font-mono muted" style="font-size:0.72rem" id="sb-sync-meta">Auto-refresh: 10s</span>
+          <span class="font-mono muted" style="font-size:0.72rem" id="sb-sync-meta" role="status" aria-live="polite">Connecting…</span>
+          <button type="button" id="sb-retry" class="cf-btn cf-btn-sm" hidden>Retry now</button>
         </div>
         <div class="chart-canvas-wrap">
           <canvas id="sb-chart-canvas"></canvas>

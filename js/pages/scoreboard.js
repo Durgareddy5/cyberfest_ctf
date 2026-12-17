@@ -11,6 +11,8 @@ import { initScrollReveals } from '../fx/scramble.js';
 import { bindSoundToggleButton } from '../fx/audio-synth.js';
 import { escapeHtml } from '../fx/celebrations.js';
 import { initTerminal } from '../terminal.js';
+import { createRefreshLoop } from '../refresh-loop.js';
+import { requestJSON } from '../request.js';
 
 injectBrandEmblems();
 startISTFooterClock();
@@ -303,10 +305,11 @@ function drawProgressionChart() {
 window.addEventListener('resize', () => drawProgressionChart());
 
 async function refreshScoreboard() {
-  const res = await fetch('/api/scoreboard', { cache: 'no-store' });
-  const data = await res.json();
-  if (!data.ok) return;
+  const data = await requestJSON('/api/scoreboard');
+  const signature = JSON.stringify([data.rankings, data.firstBloods, data.timeline]);
+  const changed = signature !== latestData.signature;
   latestData = {
+    signature,
     event: data.event,
     lastSyncMs: Date.now(),
     frozen: Boolean(data.frozen),
@@ -320,10 +323,14 @@ async function refreshScoreboard() {
   }
   document.getElementById('sb-frozen-pill').style.display = latestData.frozen ? 'inline-flex' : 'none';
 
-  renderPodium();
-  renderTable();
-  renderFirstBloods();
-  drawProgressionChart();
+  if (changed) {
+    renderPodium();
+    renderTable();
+    renderFirstBloods();
+    drawProgressionChart();
+  }
+  document.getElementById('sb-sync-meta').textContent = latestData.frozen ? 'Standings frozen · clock remains live' : 'Live · syncing every 2s';
+  document.getElementById('sb-retry').hidden = true;
 }
 
 setInterval(() => {
@@ -335,5 +342,14 @@ setInterval(() => {
   document.getElementById('sb-clock').textContent = formatCountdownParts(rem).compact;
 }, 500);
 
-refreshScoreboard();
-setInterval(() => refreshScoreboard().catch(() => {}), 10000);
+const scoreboardRefresh = createRefreshLoop(refreshScoreboard, {
+  intervalMs: 2000,
+  onError() {
+    document.getElementById('sb-sync-meta').textContent = latestData.signature ? 'Connection interrupted · showing last received standings · retrying…' : 'Could not load standings · retrying…';
+    document.getElementById('sb-retry').hidden = false;
+  },
+});
+document.getElementById('sb-retry').addEventListener('click', () => void scoreboardRefresh.refresh());
+window.addEventListener('pagehide', () => scoreboardRefresh.stop());
+window.addEventListener('pageshow', e => { if (e.persisted) void scoreboardRefresh.start(); });
+void scoreboardRefresh.start();

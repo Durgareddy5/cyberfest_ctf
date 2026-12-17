@@ -12,6 +12,7 @@ import { bindSoundToggleButton, soundFX } from '../fx/audio-synth.js';
 import { showToast, showConfirmDialog, showPromptDialog, escapeHtml } from '../fx/celebrations.js';
 import { waitForAuthUser, signOutUser } from '../firebase-client.js';
 import { apiRequest } from '../api-client.js';
+import { createRefreshLoop } from '../refresh-loop.js';
 
 injectBrandEmblems();
 startISTFooterClock();
@@ -29,6 +30,13 @@ const state = {
   analytics: null,
   teamSearch: '',
 };
+const configFields = ['cfg-duration', 'cfg-frozen', 'sc-easy-base', 'sc-easy-fb', 'sc-med-base', 'sc-med-fb', 'sc-hard-base', 'sc-hard-fb'];
+const dirtyConfigFields = new Set();
+let authReady = false;
+configFields.forEach(id => {
+  const input = document.getElementById(id);
+  for (const event of ['input', 'change']) input.addEventListener(event, () => dirtyConfigFields.add(id));
+});
 
 // Tabs
 document.querySelectorAll('.admin-tab').forEach((btn) => {
@@ -46,9 +54,10 @@ document.getElementById('admin-signout-btn').addEventListener('click', async () 
   window.location.href = '/login.html';
 });
 
-document.getElementById('admin-refresh-btn').addEventListener('click', () => {
-  refreshAll();
-  showToast({ title: 'SYNCED', message: 'War Room telemetry refreshed.', severity: 'info', durationMs: 2000 });
+document.getElementById('admin-refresh-btn').addEventListener('click', async (e) => {
+  e.currentTarget.disabled = true;
+  try { await refreshAll(); }
+  finally { document.getElementById('admin-refresh-btn').disabled = false; }
 });
 
 // Auto-fill points when difficulty dropdown changes
@@ -65,6 +74,9 @@ const hintListEl = document.getElementById('hint-builder-list');
 function addHintRow(hint = { label: '', cost: 50, content: '' }) {
   const idx = hintListEl.children.length + 1;
   const row = document.createElement('div');
+  row.dataset.hintId = hint.id || `hint-${crypto.randomUUID()}`;
+  if (hint.stage !== undefined && hint.stage !== null) row.dataset.stage = hint.stage;
+  if (hint.node) row.dataset.node = hint.node;
   row.className = 'hint-builder-row';
   row.innerHTML = `
     <input type="text" class="cf-input h-label" placeholder="Hint ${idx} label" value="${escapeHtml(hint.label || `Hint ${idx}`)}" />
@@ -81,7 +93,9 @@ document.getElementById('btn-add-hint-row').addEventListener('click', () => addH
 function collectHintRows() {
   return [...hintListEl.querySelectorAll('.hint-builder-row')]
     .map((row, idx) => ({
-      id: `h${idx + 1}`,
+      id: row.dataset.hintId,
+      stage: row.dataset.stage ? Number(row.dataset.stage) : null,
+      node: row.dataset.node || null,
       label: row.querySelector('.h-label').value.trim() || `Hint ${idx + 1}`,
       cost: Math.max(0, Number(row.querySelector('.h-cost').value || 0)),
       content: row.querySelector('.h-content').value.trim(),
@@ -122,6 +136,7 @@ document.querySelectorAll('[data-ev-action]').forEach((btn) => {
 // Save Scoring & Clock Config
 document.getElementById('scoring-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const submitted = new Map(configFields.map(id => [id, document.getElementById(id).value]));
   const body = {
     action: 'update_config',
     durationMinutes: Number(document.getElementById('cfg-duration').value || 1050),
@@ -145,6 +160,10 @@ document.getElementById('scoring-form').addEventListener('submit', async (e) => 
     await apiRequest('/api/admin/event', { method: 'POST', body });
     showToast({ title: 'CONFIG SAVED', message: 'Scoring tiers & freeze setting updated.', severity: 'success' });
     await refreshAll();
+    for (const [id, value] of submitted) {
+      if (document.getElementById(id).value === value) dirtyConfigFields.delete(id);
+    }
+    hydrateConfigControls();
   } catch (err) {
     showToast({ title: 'SAVE FAILED', message: err.message, severity: 'error' });
   }
@@ -564,47 +583,75 @@ function renderIntel() {
     .join('');
 }
 
-async function refreshAll() {
-  const [evRes, teamsRes, chalRes, annRes, anaRes] = await Promise.all([
+async function refreshAdmin() {
+  if (!authReady) {
+    const user = await waitForAuthUser();
+    if (!user) throw Object.assign(new Error('Please sign in.'), { status: 401 });
+    document.getElementById('admin-identity').textContent = `ADMIN: ${user.email}`;
+    authReady = true;
+  }
+  const results = await Promise.allSettled([
     apiRequest('/api/admin/event'),
     apiRequest('/api/admin/teams'),
     apiRequest('/api/admin/challenges'),
     apiRequest('/api/admin/announcements'),
     apiRequest('/api/admin/analytics'),
   ]);
-  state.event = evRes.event;
-  state.lastSyncMs = Date.now();
-  state.teams = teamsRes.teams || [];
-  state.teamSummary = teamsRes.summary || {};
-  state.challenges = chalRes.challenges || [];
-  state.announcements = annRes.announcements || [];
-  state.analytics = anaRes;
+  const [evRes, teamsRes, chalRes, annRes, anaRes] = results.map(result => result.status === 'fulfilled' ? result.value : null);
+  if (evRes) { state.event = evRes.event; state.lastSyncMs = Date.now(); }
+  if (teamsRes) { state.teams = teamsRes.teams || []; state.teamSummary = teamsRes.summary || {}; }
+  if (chalRes) state.challenges = chalRes.challenges || [];
+  if (annRes) state.announcements = annRes.announcements || [];
+  if (anaRes) state.analytics = anaRes;
 
   const sumEl = document.getElementById('sync-reg-summary');
   if (sumEl && state.teamSummary.ctfRegistrationsTotal !== undefined) {
     sumEl.textContent = `Shared registrations (track="ctf"): ${state.teamSummary.ctfRegistrationsTotal} total · ${state.teamSummary.unsyncedRegistrations} ready to sync.`;
   }
 
-  // Hydrate event controls
+  hydrateConfigControls();
+  if (teamsRes) renderTeamsTable();
+  if (chalRes) renderChallengesTable();
+  if (annRes) renderAnnouncementsAdmin();
+  if (anaRes) renderIntel();
+  const failure = results.find(result => result.status === 'rejected');
+  if (failure) throw failure.reason;
+}
+
+function hydrateConfigControls() {
   if (state.event) {
     renderStatusPill(document.getElementById('admin-event-pill'), state.event.effectiveStatus);
-    document.getElementById('cfg-duration').value = state.event.durationMinutes || 1050;
-    document.getElementById('cfg-frozen').value = state.event.scoreboardFrozen ? 'true' : 'false';
-    if (state.event.scoring) {
-      document.getElementById('sc-easy-base').value = state.event.scoring.easy.basePoints;
-      document.getElementById('sc-easy-fb').value = state.event.scoring.easy.firstBloodBonus;
-      document.getElementById('sc-med-base').value = state.event.scoring.medium.basePoints;
-      document.getElementById('sc-med-fb').value = state.event.scoring.medium.firstBloodBonus;
-      document.getElementById('sc-hard-base').value = state.event.scoring.hard.basePoints;
-      document.getElementById('sc-hard-fb').value = state.event.scoring.hard.firstBloodBonus;
+    const values = {
+      'cfg-duration': state.event.durationMinutes || 1050,
+      'cfg-frozen': state.event.scoreboardFrozen ? 'true' : 'false',
+      'sc-easy-base': state.event.scoring?.easy.basePoints,
+      'sc-easy-fb': state.event.scoring?.easy.firstBloodBonus,
+      'sc-med-base': state.event.scoring?.medium.basePoints,
+      'sc-med-fb': state.event.scoring?.medium.firstBloodBonus,
+      'sc-hard-base': state.event.scoring?.hard.basePoints,
+      'sc-hard-fb': state.event.scoring?.hard.firstBloodBonus,
+    };
+    for (const [id, value] of Object.entries(values)) {
+      if (!dirtyConfigFields.has(id) && value !== undefined) document.getElementById(id).value = value;
     }
   }
-
-  renderTeamsTable();
-  renderChallengesTable();
-  renderAnnouncementsAdmin();
-  renderIntel();
 }
+const syncMeta = document.createElement('span');
+syncMeta.className = 'font-mono muted';
+syncMeta.style.fontSize = '0.72rem';
+syncMeta.setAttribute('role', 'status');
+document.getElementById('admin-refresh-btn').insertAdjacentElement('afterend', syncMeta);
+const adminRefresh = createRefreshLoop(refreshAdmin, {
+  intervalMs: 20000,
+  onSuccess() { syncMeta.textContent = 'Telemetry current'; },
+  onError(err) {
+    if (err.status === 401 || err.status === 403) { window.location.href = '/login.html'; return false; }
+    syncMeta.textContent = 'Some telemetry unavailable · retrying…';
+  },
+});
+const refreshAll = () => adminRefresh.refresh();
+window.addEventListener('pagehide', () => adminRefresh.stop());
+window.addEventListener('pageshow', e => { if (e.persisted) void adminRefresh.start(); });
 
 setInterval(() => {
   if (!state.event) return;
@@ -616,15 +663,8 @@ setInterval(() => {
 }, 500);
 
 async function boot() {
-  const user = await waitForAuthUser();
-  if (!user) {
-    window.location.href = '/login.html';
-    return;
-  }
-  document.getElementById('admin-identity').textContent = `ADMIN: ${user.email}`;
   try {
-    await refreshAll();
-    setInterval(() => refreshAll().catch(() => {}), 20000);
+    await adminRefresh.start();
   } catch (err) {
     showToast({ title: 'ADMIN ACCESS DENIED', message: err.message, severity: 'error', durationMs: 6000 });
     setTimeout(() => {

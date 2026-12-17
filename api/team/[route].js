@@ -7,6 +7,7 @@ import * as challenges from '../../lib/handlers/team/challenges.js';
 import * as hint from '../../lib/handlers/team/hint.js';
 import * as me from '../../lib/handlers/team/me.js';
 import * as submit from '../../lib/handlers/team/submit.js';
+import * as state from '../../lib/handlers/team/state.js';
 import { errorResponse, handleOptions } from '../../lib/http.js';
 
 const ROUTES = {
@@ -15,6 +16,7 @@ const ROUTES = {
   hint,
   me,
   submit,
+  state,
 };
 
 function resolveMod(request) {
