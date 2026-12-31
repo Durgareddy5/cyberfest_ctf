@@ -344,5 +344,62 @@ await check('admin ban removes team from scoreboard & blocks submissions', async
   assert.equal((await call(teamState, 'GET', '/api/team/state', 'bob')).status, 403);
 });
 
+await check('admin remove erases all CTF data for a team but keeps other teams and the registration', async () => {
+  const alice = await token('alice');
+  const add = (col, data) => db.collection(col).add(data);
+  await add('ctfAntiCheatAlerts', { suspectTeamId: alice.uid, victimTeamId: 'other' });
+  await add('ctfAntiCheatAlerts', { suspectTeamId: 'other', victimTeamId: alice.uid });
+  await db.collection('teams').doc('other').set({ name: 'Other', memberEmails: [], score: 800, solveCount: 1 });
+  await db.collection('ctfSolves').doc('other_kernel-escape').set({ teamId: 'other', challengeId: 'kernel-escape' });
+  await db.collection('ctfChallenges').doc('kernel-escape').update({ solveCount: 2 });
+
+  const path = `/api/admin/teams?id=${alice.uid}`;
+  assert.equal((await call(adminTeams, 'DELETE', path, 'bob')).status, 403);
+  const count = async (col) => (await db.collection(col).where('teamId', '==', alice.uid).get()).size;
+  const expected = {
+    solves: await count('ctfSolves'),
+    hintUnlocks: await count('ctfHintUnlocks'),
+    submissions: await count('ctfSubmissions'),
+    alerts: 1,
+  };
+  assert.ok(expected.solves && expected.hintUnlocks && expected.submissions);
+  const res = await call(adminTeams, 'DELETE', path, 'organiser');
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body.removed, expected);
+
+  for (const col of ['ctfSolves', 'ctfHintUnlocks', 'ctfSubmissions']) {
+    assert.equal((await db.collection(col).where('teamId', '==', alice.uid).get()).size, 0, col);
+  }
+  assert.equal((await db.collection('teams').doc(alice.uid).get()).exists, false);
+  assert.equal((await db.collection('scoreboard').doc(alice.uid).get()).exists, false);
+
+  const chal = (await db.collection('ctfChallenges').doc('kernel-escape').get()).data();
+  assert.equal(chal.solveCount, 1);
+  assert.equal(chal.firstBloodTeamId, null);
+
+  assert.equal((await db.collection('teams').doc('other').get()).exists, true);
+  assert.equal((await db.collection('ctfSolves').doc('other_kernel-escape').get()).exists, true);
+  assert.equal((await db.collection('ctfAntiCheatAlerts').where('suspectTeamId', '==', 'other').get()).size, 1);
+  assert.equal((await db.collection('registrations').doc(alice.uid).get()).exists, true);
+  assert.equal((await call(adminTeams, 'DELETE', path, 'organiser')).status, 404);
+});
+
+await check('removing an admin play-test team leaves public solve counts alone', async () => {
+  await db.collection('teams').doc('admin_x').set({ name: 'X', isAdminTeam: true });
+  await db.collection('ctfSolves').doc('admin_x_kernel-escape').set({
+    teamId: 'admin_x', challengeId: 'kernel-escape', isAdminTeam: true,
+  });
+  const res = await call(adminTeams, 'DELETE', '/api/admin/teams?id=admin_x', 'organiser');
+  assert.equal(res.body.removed.solves, 1);
+  assert.equal((await db.collection('ctfChallenges').doc('kernel-escape').get()).data().solveCount, 1);
+});
+
+await check('a removed team that is still registered rejoins fresh with 0 points', async () => {
+  const me = await call(teamMe, 'GET', '/api/team/me', 'bob');
+  assert.equal(me.body.team.name, 'Byte Busters');
+  assert.equal(me.body.team.score, 0);
+  assert.equal(me.body.team.banned, false);
+});
+
 console.log(`\n${passed} checks passed, ${failed} failed.`);
 process.exit(failed ? 1 : 0);

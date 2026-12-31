@@ -321,6 +321,7 @@ function renderTeamsTable() {
         <td style="text-align:right;white-space:nowrap">
           <button type="button" class="cf-btn cf-btn-sm cf-ghost" data-adj-team="${escapeHtml(t.id)}">±Pts</button>
           <button type="button" class="cf-btn cf-btn-sm ${t.banned ? 'cf-ice-btn' : 'cf-danger'}" data-ban-team="${escapeHtml(t.id)}" data-is-banned="${t.banned ? '1' : '0'}">${t.banned ? 'Unban' : 'Ban'}</button>
+          <button type="button" class="cf-btn cf-btn-sm cf-danger" data-remove-team="${escapeHtml(t.id)}">Remove</button>
         </td>
       </tr>
     `
@@ -375,6 +376,35 @@ function renderTeamsTable() {
         await refreshAll();
       } catch (err) {
         showToast({ title: 'ERROR', message: err.message, severity: 'error' });
+      }
+    });
+  });
+
+  tbody.querySelectorAll('[data-remove-team]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const teamId = btn.dataset.removeTeam;
+      const teamName = state.teams.find((t) => t.id === teamId)?.name || teamId;
+      const ok = await showConfirmDialog({
+        eyebrow: 'DESTRUCTIVE ACTION',
+        badge: 'PERMANENT',
+        title: 'Remove Team From CTF?',
+        message:
+          'This permanently deletes the team, its score, solves, hints and submissions from the CTF. It cannot be undone. The cyberfest.in registration is kept, so a team that is still registered will be added again with 0 points on the next sync or login. To block a team, use Ban instead.',
+        detailLabel: 'TEAM',
+        detailValue: teamName,
+        confirmLabel: 'Remove Permanently',
+        cancelLabel: 'Cancel',
+        tone: 'danger',
+      });
+      if (!ok) return;
+      btn.disabled = true;
+      try {
+        await apiRequest(`/api/admin/teams?id=${encodeURIComponent(teamId)}`, { method: 'DELETE' });
+        showToast({ title: 'TEAM REMOVED', message: teamName, severity: 'warning' });
+        await refreshAll();
+      } catch (err) {
+        btn.disabled = false;
+        showToast({ title: 'REMOVE FAILED', message: err.message, severity: 'error' });
       }
     });
   });
